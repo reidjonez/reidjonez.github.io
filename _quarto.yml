@@ -44,6 +44,10 @@ website:
         menu: 
           - href: pages/project/page01.qmd
             text: "Which Position Should You Draft Early?"
+          - href: pages/project/page02.qmd
+            text: "Should You Ever Draft a Rookie?"
+          - href: pages/project/page03.qmd
+            text: "Boom or Bust: Which Positions Are Most Reliable?"
 
     right: # right side of navbar 
       - icon: github

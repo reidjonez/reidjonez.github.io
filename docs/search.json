@@ -4,14 +4,14 @@
     "href": "pages/project/page01.html",
     "title": "Which Position Should You Draft Early in Fantasy Football?",
     "section": "",
-    "text": "Every fantasy draft comes down to the same question in the early rounds: which position should you take first? The answer isn’t just whoever scores the most points. It’s the position where the best players pull furthest away from everyone else. If the top 10 at a position score far more than the players still available later in the draft, grabbing one early gives you an edge your league can’t make up. If the drop-off is small, you can wait and still get similar production. This page uses 2025 regular season PPR fantasy points from the {nflreadr} package to find which position rewards drafting early the most. This page is a work in progress."
+    "text": "Every fantasy draft starts with the same question: who do you take first? It’s not just about who scores the most. It’s about where the best players pull way ahead of everyone else. If the top 10 guys at a position blow away the guys still left later in the draft, grabbing one early gives you an edge nobody in your league can make up. If the drop-off is small, you can wait and get basically the same thing later. This page uses 2025 PPR fantasy points from the {nflreadr} package to figure out which position is worth jumping on early. Still a work in progress."
   },
   {
     "objectID": "pages/project/page01.html#introduction",
     "href": "pages/project/page01.html#introduction",
     "title": "Which Position Should You Draft Early in Fantasy Football?",
     "section": "",
-    "text": "Every fantasy draft comes down to the same question in the early rounds: which position should you take first? The answer isn’t just whoever scores the most points. It’s the position where the best players pull furthest away from everyone else. If the top 10 at a position score far more than the players still available later in the draft, grabbing one early gives you an edge your league can’t make up. If the drop-off is small, you can wait and still get similar production. This page uses 2025 regular season PPR fantasy points from the {nflreadr} package to find which position rewards drafting early the most. This page is a work in progress."
+    "text": "Every fantasy draft starts with the same question: who do you take first? It’s not just about who scores the most. It’s about where the best players pull way ahead of everyone else. If the top 10 guys at a position blow away the guys still left later in the draft, grabbing one early gives you an edge nobody in your league can make up. If the drop-off is small, you can wait and get basically the same thing later. This page uses 2025 PPR fantasy points from the {nflreadr} package to figure out which position is worth jumping on early. Still a work in progress."
   },
   {
     "objectID": "pages/project/page01.html#how-fast-each-position-drops-off",
@@ -19,6 +19,27 @@
     "title": "Which Position Should You Draft Early in Fantasy Football?",
     "section": "How Fast Each Position Drops Off",
     "text": "How Fast Each Position Drops Off\n\nEach line is the top 40 players at a position, ranked by how many fantasy points they scored in 2025. The steeper the line drops, the more it hurts to wait on that position. Running backs drop the hardest. The top 10 guys put up around 320 points, but the next 10 were only around 225. That’s about 100 points you’re leaving on the table if you miss out on an elite back. Quarterbacks start just as high, but there’s a big cliff right after the top 12. Receivers are the opposite. They pretty much flatten out from around 8th to 22nd, so you can usually still grab a solid one later. Tight end is kind of its own thing. The best tight end beat the second best by over 100 points, and after that everyone’s basically the same."
+  },
+  {
+    "objectID": "pages/project/page02.html",
+    "href": "pages/project/page02.html",
+    "title": "Should You Ever Draft a Rookie?",
+    "section": "",
+    "text": "Every draft, somebody reaches for a rookie way too early because of the hype. But do rookies actually put up numbers like the veterans going in the same spot? This page looks at where the 2025 rookies really finished compared to everyone else at their position, and whether any of them were worth a starting spot on your team. Still a work in progress."
+  },
+  {
+    "objectID": "pages/project/page02.html#introduction",
+    "href": "pages/project/page02.html#introduction",
+    "title": "Should You Ever Draft a Rookie?",
+    "section": "",
+    "text": "Every draft, somebody reaches for a rookie way too early because of the hype. But do rookies actually put up numbers like the veterans going in the same spot? This page looks at where the 2025 rookies really finished compared to everyone else at their position, and whether any of them were worth a starting spot on your team. Still a work in progress."
+  },
+  {
+    "objectID": "pages/project/page02.html#where-rookies-actually-finished",
+    "href": "pages/project/page02.html#where-rookies-actually-finished",
+    "title": "Should You Ever Draft a Rookie?",
+    "section": "Where Rookies Actually Finished",
+    "text": "Where Rookies Actually Finished\n\nEvery dot is one of the top 40 players at a position, and the orange ones are rookies. Out of 48 starting spots across these four positions, only 4 went to rookies. Tight end was weirdly the best spot for them, with three rookies landing in the top 12. One rookie running back snuck in around 11th, but the rest of the rookie backs were stuck in the middle of the pack. No rookie quarterback or receiver made it, and the best rookie QB finished right outside the top 12. So if you want a rookie, don’t pay for him like he’s a proven starter. Grab him later and treat him as a bonus."
   },
   {
     "objectID": "now.html",
@@ -110,5 +131,26 @@
     "title": "This is the pages/project/index page title",
     "section": "Plot Explanation",
     "text": "Plot Explanation\nBlah, blah, blah …"
+  },
+  {
+    "objectID": "pages/project/page03.html",
+    "href": "pages/project/page03.html",
+    "title": "Boom or Bust: Which Positions Are Most Reliable?",
+    "section": "",
+    "text": "Season totals don’t tell the whole story. A guy who gives you 15 every week is way easier to trust than a guy who drops 35 one week and 3 the next, even if they end up with the same total. This page looks at how much weekly scoring bounces around for the top 12 players at each position, so you know who you can count on and who’s gonna stress you out. Still a work in progress."
+  },
+  {
+    "objectID": "pages/project/page03.html#introduction",
+    "href": "pages/project/page03.html#introduction",
+    "title": "Boom or Bust: Which Positions Are Most Reliable?",
+    "section": "",
+    "text": "Season totals don’t tell the whole story. A guy who gives you 15 every week is way easier to trust than a guy who drops 35 one week and 3 the next, even if they end up with the same total. This page looks at how much weekly scoring bounces around for the top 12 players at each position, so you know who you can count on and who’s gonna stress you out. Still a work in progress."
+  },
+  {
+    "objectID": "pages/project/page03.html#weekly-scoring-by-position",
+    "href": "pages/project/page03.html#weekly-scoring-by-position",
+    "title": "Boom or Bust: Which Positions Are Most Reliable?",
+    "section": "Weekly Scoring by Position",
+    "text": "Weekly Scoring by Position\n\nEach box shows what a normal week looks like for the top 12 guys at that position. The line in the middle is a typical week, and the box covers the middle half of their games. Quarterbacks are the safest bet. A typical week is around 19 points, and even their bad weeks usually land in the low teens. Running backs are close behind, but they also had the craziest blowup games, with a few weeks over 45 points. Receivers have the tallest box, so you never really know what you’re getting. A typical week is around 16, but anywhere from 9 to 23 is normal. Tight ends score the least, sitting around 11 most weeks, with a few huge games from the elite guys."
   }
 ]
