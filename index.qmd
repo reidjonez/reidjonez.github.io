@@ -14,7 +14,7 @@ about:
       href: files/resume.pdf
 ---
 
-I'm a senior at Claremont McKenna College studying Economics with a Data Science sequence. I'm interested in real estate, finance, and using data to tell clearer stories. Outside of class, I captain the CMS Men's Basketball team, serve as Senior Class President, and work as an RA.
+I'm a senior at Claremont McKenna College studying Economics with a Data Science sequence. I'm interested in real estate with a little bit of finance, and I also like using data to tell clearer stories. Outside of class, I am the captain of the CMS Men's Basketball team, serve as Senior Class President, and work as an RA for the apartments on campus.
 
 ## Education
 
