@@ -1,21 +1,10 @@
 ---
-title: "This is the pages/project/page01.qmd title"
+title: "Which Position Should You Draft Early in Fantasy Football?"
 ---
 
-This is a Quarto website.
+## Introduction
 
-## This is a header
-
-With content ... 
-
-### And a sub-header 
-
-And more content ... 
-
-along with full URL links <https://quarto.org/docs/websites> or  labelled [Claremont McKenna College](https://cmc.edu) links.
-
-
-### And a code block 
+Every fantasy draft comes down to the same question in the early rounds: which position should you take first? The answer isn't just whoever scores the most points. It's the position where the best players pull furthest away from everyone else. If the top 10 at a position score far more than the players still available later in the draft, grabbing one early gives you an edge your league can't make up. If the drop-off is small, you can wait and still get similar production. This page uses 2025 regular season PPR fantasy points from the {nflreadr} package to find which position rewards drafting early the most. This page is a work in progress.
 
 ```{r, loading-libraries-and-functions}
 #| message: false
@@ -24,60 +13,181 @@ along with full URL links <https://quarto.org/docs/websites> or  labelled [Clare
 
 # libraries
 library(here)
-library(ggplot2) 
-library(dplyr) 
-source(here::here("pages", "project", "src", "functions", "save_plot_as_png.R"))
+library(ggplot2)
+library(dplyr)
+library(glue)
+library(ggtext)
+source(here("pages", "project", "src", "functions", "save_plot_as_png.R"))
 ```
-
 
 ```{r, getting-data}
 #| message: false
 #| warning: false
 #| include: false
 
-# call script to read clean/wrangle and write data for later use 
-source(here::here("pages", "project", "src", "data", "data_cleaning.R"))
+# run the cleaning script to download raw data and write cleaned data
+source(here("pages", "project", "src", "data", "clean_nfl_data.R"))
 
-# read data
-mtcars <- readRDS(here::here("pages", "project", "data", "mtcars.Rds"))
+# read cleaned data produced by the cleaning script
+player_stats <- readRDS(here(
+  "pages",
+  "project",
+  "data",
+  "cleaned",
+  "player_stats_2025_clean.rds"
+))
 ```
 
-
-```{r, plot-mpg-by-wt-for-cyl}
+```{r, plot-position-dropoff}
 #| echo: false
 #| message: false
 #| warning: false
 
-# create plot
-# recommendation: always save plots as png so that you have an easily accessible
-# plot file available for other purpose (slide, sharing, etc.); extracting plots
-# from a webpage manually is more difficult 
-# then embed the png into the webpage 
-#
-p <- 
-  mtcars |>
-  # get only 6 cylinder cars
-  filter(cyl %in% 4:6) |>
-  ggplot(mapping = aes(x = wt, y = mpg)) +
-  geom_point()
+# Colorblind-friendly colors (Okabe-Ito), fixed for each position
+position_colors <- c(
+  QB = "#0072B2",
+  RB = "#D55E00",
+  WR = "#009E73",
+  TE = "#CC79A7"
+)
+
+position_names <- c(
+  QB = "quarterbacks",
+  RB = "running backs",
+  WR = "wide receivers",
+  TE = "tight ends"
+)
+
+# Total season PPR points for each player, ranked within position
+season_points <- player_stats |>
+  filter(position %in% c("QB", "RB", "WR", "TE")) |>
+  group_by(player_display_name, position) |>
+  summarise(
+    total_points = sum(fantasy_points_ppr, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  group_by(position) |>
+  arrange(desc(total_points), .by_group = TRUE) |>
+  mutate(position_rank = row_number()) |>
+  ungroup() |>
+  filter(position_rank <= 40)
+
+# Gap between the top 10 and the next tier (ranks 11 to 20) at each position
+position_gaps <- season_points |>
+  filter(position_rank <= 20) |>
+  mutate(
+    tier = if_else(
+      condition = position_rank <= 10,
+      true = "top_10",
+      false = "next_10"
+    )
+  ) |>
+  group_by(position, tier) |>
+  summarise(
+    avg_points = mean(total_points),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(
+    names_from = tier,
+    values_from = avg_points
+  ) |>
+  mutate(gap = top_10 - next_10) |>
+  arrange(desc(gap))
+
+# Position with the biggest gap, used in the title
+top_position <- position_gaps$position[1]
+top_color <- unname(position_colors[top_position])
+top_name <- unname(position_names[top_position])
+n_players <- nrow(season_points)
+
+# Line for each position showing how points fall off by rank
+p_dropoff <- ggplot(
+  data = season_points,
+  mapping = aes(
+    x = position_rank,
+    y = total_points,
+    color = position
+  )
+) +
+  # Dashed line marking the top 10 cutoff
+  geom_vline(
+    xintercept = 10,
+    linetype = "dashed",
+    color = "gray60"
+  ) +
+  # One line per position
+  geom_line(linewidth = 1) +
+  # Fixed colorblind-friendly colors in a set order
+  scale_color_manual(
+    values = position_colors,
+    breaks = c("QB", "RB", "WR", "TE")
+  ) +
+  scale_x_continuous(
+    breaks = c(1, 10, 20, 30, 40),
+    expand = expansion(mult = c(0.01, 0.02))
+  ) +
+  scale_y_continuous(
+    breaks = scales::breaks_pretty(n = 8),
+    labels = scales::label_comma()
+  ) +
+  labs(
+    title = glue(
+      "Elite <span style='color:{top_color}'>{top_name}</span> separate from the pack the most"
+    ),
+    subtitle = glue(
+      "2025 season PPR points by rank within position; dashed line marks the top 10 (*n* = {n_players} players)"
+    ),
+    x = "Rank within position",
+    y = "Season fantasy points (PPR)",
+    color = "Position",
+    caption = "Data source: nflreadr, 2025 regular season"
+  ) +
+  theme_minimal() +
+  theme(
+    # Bold, dark title that renders the colored HTML
+    plot.title = element_markdown(
+      face = "bold",
+      size = 15,
+      color = "gray15"
+    ),
+    # Gray subtitle that renders markdown italics
+    plot.subtitle = element_markdown(
+      size = 10,
+      color = "gray40"
+    ),
+    # Small italic caption
+    plot.caption = element_text(
+      face = "italic",
+      size = 8,
+      color = "gray50",
+      hjust = 0
+    ),
+    # Line title and caption up with the left edge of the whole plot
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    # Remove minor gridlines to cut clutter
+    panel.grid.minor = element_blank(),
+    # Move the legend into empty space in the top right
+    legend.position = "inside",
+    legend.position.inside = c(0.9, 0.8)
+  )
 ```
 
 <!-- SAVE PLOT AS PNG -->
 
-```{r, saveplot}
+```{r, saveplot-position-dropoff}
 #| message: false
 #| warning: false
 #| include: false
 
-# save the plot as a .png file using the save_plot_as_png()
 save_plot_as_png(
-  plot = p,
-  file_name = "mpg-by-wt-for-cyl.png"
+  plot = p_dropoff,
+  file_name = "position-dropoff.png"
 )
 ```
 
-## Plot Header
+## How Fast Each Position Drops Off
 
-![](/pages/project/figs/mpg-by-wt-for-cyl.png){width=80% fig-alt="This is alt-text for describing the plot for screen readers ..."}
+![](/pages/project/figs/position-dropoff.png){width=80% fig-alt="Line chart showing 2025 season PPR fantasy points by rank within position for quarterbacks, running backs, wide receivers, and tight ends, with a dashed line marking the top 10."}
 
-
+Each line is the top 40 players at a position, ranked by how many fantasy points they scored in 2025. The steeper the line drops, the more it hurts to wait on that position. Running backs drop the hardest. The top 10 guys put up around 320 points, but the next 10 were only around 225. That's about 100 points you're leaving on the table if you miss out on an elite back. Quarterbacks start just as high, but there's a big cliff right after the top 12. Receivers are the opposite. They pretty much flatten out from around 8th to 22nd, so you can usually still grab a solid one later. Tight end is kind of its own thing. The best tight end beat the second best by over 100 points, and after that everyone's basically the same.
