@@ -4,7 +4,7 @@ title: "Which Position Should You Draft Early in Fantasy Football?"
 
 ## Introduction
 
-Every fantasy draft comes down to the same question in the early rounds: which position should you take first? The answer isn't just whoever scores the most points. It's the position where the best players pull furthest away from everyone else. If the top 10 at a position score far more than the players still available later in the draft, grabbing one early gives you an edge your league can't make up. If the drop-off is small, you can wait and still get similar production. This page uses 2025 regular season PPR fantasy points from the {nflreadr} package to find which position rewards drafting early the most. This page is a work in progress.
+Every fantasy draft starts with the same question: who do you take first? It's not just about who scores the most. It's about where the best players pull way ahead of everyone else. If the top 10 guys at a position blow away the guys still left later in the draft, grabbing one early gives you an edge nobody in your league can make up. If the drop-off is small, you can wait and get basically the same thing later. This page uses 2025 PPR fantasy points from the {nflreadr} package to figure out which position is worth jumping on early. Still a work in progress.
 
 ```{r, loading-libraries-and-functions}
 #| message: false
@@ -17,7 +17,7 @@ library(ggplot2)
 library(dplyr)
 library(glue)
 library(ggtext)
-source(here("pages", "project", "src", "functions", "save_plot_as_png.R"))
+source(file = here("pages", "project", "src", "functions", "save_plot_as_png.R"))
 ```
 
 ```{r, getting-data}
@@ -26,10 +26,10 @@ source(here("pages", "project", "src", "functions", "save_plot_as_png.R"))
 #| include: false
 
 # run the cleaning script to download raw data and write cleaned data
-source(here("pages", "project", "src", "data", "clean_nfl_data.R"))
+source(file = here("pages", "project", "src", "data", "clean_nfl_data.R"))
 
 # read cleaned data produced by the cleaning script
-player_stats <- readRDS(here(
+player_stats <- readRDS(file = here(
   "pages",
   "project",
   "data",
@@ -61,13 +61,13 @@ position_names <- c(
 # Total season PPR points for each player, ranked within position
 season_points <- player_stats |>
   filter(position %in% c("QB", "RB", "WR", "TE")) |>
-  group_by(player_display_name, position) |>
+  group_by(player_id, player_display_name, position) |>
   summarise(
-    total_points = sum(fantasy_points_ppr, na.rm = TRUE),
+    total_points = sum(x = fantasy_points_ppr, na.rm = TRUE),
     .groups = "drop"
   ) |>
   group_by(position) |>
-  arrange(desc(total_points), .by_group = TRUE) |>
+  arrange(desc(x = total_points), .by_group = TRUE) |>
   mutate(position_rank = row_number()) |>
   ungroup() |>
   filter(position_rank <= 40)
@@ -84,7 +84,7 @@ position_gaps <- season_points |>
   ) |>
   group_by(position, tier) |>
   summarise(
-    avg_points = mean(total_points),
+    avg_points = mean(x = total_points),
     .groups = "drop"
   ) |>
   tidyr::pivot_wider(
@@ -92,13 +92,13 @@ position_gaps <- season_points |>
     values_from = avg_points
   ) |>
   mutate(gap = top_10 - next_10) |>
-  arrange(desc(gap))
+  arrange(desc(x = gap))
 
 # Position with the biggest gap, used in the title
 top_position <- position_gaps$position[1]
-top_color <- unname(position_colors[top_position])
-top_name <- unname(position_names[top_position])
-n_players <- nrow(season_points)
+top_color <- unname(obj = position_colors[top_position])
+top_name <- unname(obj = position_names[top_position])
+n_players <- nrow(x = season_points)
 
 # Line for each position showing how points fall off by rank
 p_dropoff <- ggplot(
@@ -122,14 +122,17 @@ p_dropoff <- ggplot(
     values = position_colors,
     breaks = c("QB", "RB", "WR", "TE")
   ) +
+  # Rank breaks at the key cutoffs
   scale_x_continuous(
     breaks = c(1, 10, 20, 30, 40),
     expand = expansion(mult = c(0.01, 0.02))
   ) +
+  # Readable y-axis breaks with commas
   scale_y_continuous(
     breaks = scales::breaks_pretty(n = 8),
     labels = scales::label_comma()
   ) +
+  # Title, subtitle, and caption
   labs(
     title = glue(
       "Elite <span style='color:{top_color}'>{top_name}</span> separate from the pack the most"

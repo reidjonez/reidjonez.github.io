@@ -1,0 +1,168 @@
+---
+title: "Boom or Bust: Which Positions Are Most Reliable?"
+---
+
+## Introduction
+
+Season totals don't tell the whole story. A guy who gives you 15 every week is way easier to trust than a guy who drops 35 one week and 3 the next, even if they end up with the same total. This page looks at how much weekly scoring bounces around for the top 12 players at each position, so you know who you can count on and who's gonna stress you out. Still a work in progress.
+
+```{r, loading-libraries-and-functions}
+#| message: false
+#| warning: false
+#| include: false
+
+# libraries
+library(here)
+library(ggplot2)
+library(dplyr)
+library(glue)
+library(ggtext)
+source(file = here("pages", "project", "src", "functions", "save_plot_as_png.R"))
+```
+
+```{r, getting-data}
+#| message: false
+#| warning: false
+#| include: false
+
+# read cleaned data (produced by src/data/clean_nfl_data.R)
+player_stats <- readRDS(file = here(
+  "pages",
+  "project",
+  "data",
+  "cleaned",
+  "player_stats_2025_clean.rds"
+))
+```
+
+```{r, plot-weekly-consistency}
+#| echo: false
+#| message: false
+#| warning: false
+
+# Colorblind-friendly colors (Okabe-Ito), same as the drop-off page
+position_colors <- c(
+  QB = "#0072B2",
+  RB = "#D55E00",
+  WR = "#009E73",
+  TE = "#CC79A7"
+)
+
+# Top 12 players at each position by season total
+top_players <- player_stats |>
+  filter(position %in% c("QB", "RB", "WR", "TE")) |>
+  group_by(player_id, position) |>
+  summarise(
+    total_points = sum(x = fantasy_points_ppr, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  group_by(position) |>
+  slice_max(
+    order_by = total_points,
+    n = 12,
+    with_ties = FALSE
+  ) |>
+  ungroup()
+
+# Every weekly score for those top players
+weekly_top <- player_stats |>
+  semi_join(
+    y = top_players,
+    by = c("player_id", "position")
+  ) |>
+  mutate(
+    position = factor(
+      x = position,
+      levels = c("QB", "RB", "WR", "TE")
+    )
+  )
+
+n_games <- scales::comma(x = nrow(x = weekly_top))
+
+# Box plot of weekly scores by position
+p_consistency <- ggplot(
+  data = weekly_top,
+  mapping = aes(
+    x = position,
+    y = fantasy_points_ppr,
+    fill = position
+  )
+) +
+  # One box per position showing the spread of weekly scores
+  geom_boxplot(
+    width = 0.6,
+    alpha = 0.85,
+    outlier.alpha = 0.4
+  ) +
+  # Same position colors as the other pages
+  scale_fill_manual(values = position_colors) +
+  # Readable y-axis breaks
+  scale_y_continuous(
+    breaks = scales::breaks_pretty(n = 8)
+  ) +
+  # Title, subtitle, and caption
+  labs(
+    title = glue(
+      "<span style='color:{position_colors['QB']}'>Quarterbacks</span> are the safest weekly bet; <span style='color:{position_colors['WR']}'>receivers</span> swing the most"
+    ),
+    subtitle = glue(
+      "Weekly PPR points for each position's top 12 players in 2025 (*n* = {n_games} games)"
+    ),
+    x = NULL,
+    y = "Weekly fantasy points (PPR)",
+    caption = "Data source: nflreadr, 2025 regular season"
+  ) +
+  theme_minimal() +
+  theme(
+    # Bold, dark title that renders the colored HTML
+    plot.title = element_markdown(
+      face = "bold",
+      size = 15,
+      color = "gray15"
+    ),
+    # Gray subtitle that renders markdown italics
+    plot.subtitle = element_markdown(
+      size = 10,
+      color = "gray40"
+    ),
+    # Small italic caption
+    plot.caption = element_text(
+      face = "italic",
+      size = 8,
+      color = "gray50",
+      hjust = 0
+    ),
+    # Line title and caption up with the left edge of the whole plot
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    # Remove gridlines that don't help
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    # Bigger, bold position labels
+    axis.text.x = element_text(
+      size = 12,
+      face = "bold"
+    ),
+    # Positions are labeled on the x-axis, so no legend needed
+    legend.position = "none"
+  )
+```
+
+<!-- SAVE PLOT AS PNG -->
+
+```{r, saveplot-weekly-consistency}
+#| message: false
+#| warning: false
+#| include: false
+
+save_plot_as_png(
+  plot = p_consistency,
+  file_name = "weekly-consistency.png"
+)
+```
+
+## Weekly Scoring by Position
+
+![](/pages/project/figs/weekly-consistency.png){width=80% fig-alt="Box plots of weekly PPR fantasy points for the top 12 quarterbacks, running backs, wide receivers, and tight ends in 2025."}
+
+Each box shows what a normal week looks like for the top 12 guys at that position. The line in the middle is a typical week, and the box covers the middle half of their games. Quarterbacks are the safest bet. A typical week is around 19 points, and even their bad weeks usually land in the low teens. Running backs are close behind, but they also had the craziest blowup games, with a few weeks over 45 points. Receivers have the tallest box, so you never really know what you're getting. A typical week is around 16, but anywhere from 9 to 23 is normal. Tight ends score the least, sitting around 11 most weeks, with a few huge games from the elite guys.
