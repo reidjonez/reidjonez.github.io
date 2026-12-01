@@ -25,41 +25,31 @@ website:
   navbar:
     left: # left side of navbar
       - href: index.qmd               # index/home page
-        text: "My Name or Site Title" # home page title (instead of title:)
+        text: "Reid Jones"            # home page title (instead of title:)
       
-      - href: now.qmd               # my now page
-        text: Now                   # now page title
+      # now page hidden until it has content
+      # - href: now.qmd
+      #   text: Now
       
-      # optional about me; comment out it not desired
-      - href: about.qmd             # about page
-        text: About                 # about page title
+      # about page
+      - href: about.qmd
+        text: About
 
-      # optional resume; comment out it not desired
-      - href: files/resume.pdf      # pdf file
-        text: Resume                 # resume page title
-        
-      # pages without a dropdown
-      - text: "Project Title"            # page text
-        href: pages/project/index.qmd    # projects listing page
-        
-      # pages with a dropdown
-      - text: "Project Title w/DD"       # page text
+      # resume
+      - href: files/resume.pdf
+        text: Resume
+
+      # project pages in a dropdown
+      - text: "Fantasy Draft Project"
         menu: 
-          - pages/project/page01.qmd     # the first page
-      # - pages/othername.qmd    # the second page
-
+          - href: pages/project/page01.qmd
+            text: "Which Position Should You Draft Early?"
 
     right: # right side of navbar 
       - icon: github
-        href: https://mygithub.com/
+        href: https://github.com/reidjonez
       - icon: linkedin
-        href: https://www.linkedin.com/school/claremont-mckenna-college/posts/?feedView=all
-      - icon: twitter-x
-        href: https://x.com/CMCnews
-      - icon: bluesky
-        href: https://bsky.app/profile/cmc.edu
-#      - icon: rss
-#        href: blog.xml
+        href: https://www.linkedin.com/in/reidjones22
         
 # format and style
 format:
