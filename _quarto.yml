@@ -31,9 +31,9 @@ website:
       # - href: now.qmd
       #   text: Now
       
-      # about page
-      - href: about.qmd
-        text: About
+      # about page hidden; bio lives on the home page
+      # - href: about.qmd
+      #   text: About
 
       # resume
       - href: files/resume.pdf
