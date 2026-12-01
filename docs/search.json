@@ -2,23 +2,23 @@
   {
     "objectID": "pages/project/page01.html",
     "href": "pages/project/page01.html",
-    "title": "This is the pages/project/page01.qmd title",
+    "title": "Which Position Should You Draft Early in Fantasy Football?",
     "section": "",
-    "text": "This is a Quarto website. This is a file for a decidated page for your website. This file is only needed if you do not build your website as a single page in pages/index.qmd"
+    "text": "Every fantasy draft comes down to the same question in the early rounds: which position should you take first? The answer isn’t just whoever scores the most points. It’s the position where the best players pull furthest away from everyone else. If the top 10 at a position score far more than the players still available later in the draft, grabbing one early gives you an edge your league can’t make up. If the drop-off is small, you can wait and still get similar production. This page uses 2025 regular season PPR fantasy points from the {nflreadr} package to find which position rewards drafting early the most. This page is a work in progress."
   },
   {
-    "objectID": "pages/project/page01.html#this-is-a-header",
-    "href": "pages/project/page01.html#this-is-a-header",
-    "title": "This is the pages/project/page01.qmd title",
-    "section": "This is a header",
-    "text": "This is a header\nWith content …\n\nAnd a sub-header\nAnd more content …\nalong with full URL links https://quarto.org/docs/websites or labelled Claremont McKenna College links.\n\n\nAnd a code block"
+    "objectID": "pages/project/page01.html#introduction",
+    "href": "pages/project/page01.html#introduction",
+    "title": "Which Position Should You Draft Early in Fantasy Football?",
+    "section": "",
+    "text": "Every fantasy draft comes down to the same question in the early rounds: which position should you take first? The answer isn’t just whoever scores the most points. It’s the position where the best players pull furthest away from everyone else. If the top 10 at a position score far more than the players still available later in the draft, grabbing one early gives you an edge your league can’t make up. If the drop-off is small, you can wait and still get similar production. This page uses 2025 regular season PPR fantasy points from the {nflreadr} package to find which position rewards drafting early the most. This page is a work in progress."
   },
   {
-    "objectID": "pages/project/page01.html#plot-header",
-    "href": "pages/project/page01.html#plot-header",
-    "title": "This is the pages/project/page01.qmd title",
-    "section": "Plot Header",
-    "text": "Plot Header"
+    "objectID": "pages/project/page01.html#how-fast-each-position-drops-off",
+    "href": "pages/project/page01.html#how-fast-each-position-drops-off",
+    "title": "Which Position Should You Draft Early in Fantasy Football?",
+    "section": "How Fast Each Position Drops Off",
+    "text": "How Fast Each Position Drops Off\n\nEach line is the top 40 players at a position, ranked by how many fantasy points they scored in 2025. The steeper the line drops, the more it hurts to wait on that position. Running backs drop the hardest. The top 10 guys put up around 320 points, but the next 10 were only around 225. That’s about 100 points you’re leaving on the table if you miss out on an elite back. Quarterbacks start just as high, but there’s a big cliff right after the top 12. Receivers are the opposite. They pretty much flatten out from around 8th to 22nd, so you can usually still grab a solid one later. Tight end is kind of its own thing. The best tight end beat the second best by over 100 points, and after that everyone’s basically the same."
   },
   {
     "objectID": "now.html",

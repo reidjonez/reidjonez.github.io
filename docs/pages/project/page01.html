@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>This is the pages/project/page01.qmd title</title>
+<title>Which Position Should You Draft Early in Fantasy Football?</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -113,7 +113,7 @@ ul.task-list li input[type="checkbox"] {
     <ul class="dropdown-menu" aria-labelledby="nav-menu-project-title-wdd">    
         <li>
     <a class="dropdown-item" href="../../pages/project/page01.html">
- <span class="dropdown-text">This is the pages/project/page01.qmd title</span></a>
+ <span class="dropdown-text">Which Position Should You Draft Early in Fantasy Football?</span></a>
   </li>  
     </ul>
   </li>
@@ -156,7 +156,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">This is the pages/project/page01.qmd title</h1>
+<h1 class="title">Which Position Should You Draft Early in Fantasy Football?</h1>
 </div>
 
 
@@ -173,23 +173,15 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This is a Quarto website. This is a file for a decidated page for your website. This file is only needed if you do not build your website as a single page in pages/index.qmd</p>
-<section id="this-is-a-header" class="level2">
-<h2 class="anchored" data-anchor-id="this-is-a-header">This is a header</h2>
-<p>With content …</p>
-<section id="and-a-sub-header" class="level3">
-<h3 class="anchored" data-anchor-id="and-a-sub-header">And a sub-header</h3>
-<p>And more content …</p>
-<p>along with full URL links <a href="https://quarto.org/docs/websites" class="uri">https://quarto.org/docs/websites</a> or labelled <a href="https://cmc.edu">Claremont McKenna College</a> links.</p>
-</section>
-<section id="and-a-code-block" class="level3">
-<h3 class="anchored" data-anchor-id="and-a-code-block">And a code block</h3>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>Every fantasy draft comes down to the same question in the early rounds: which position should you take first? The answer isn’t just whoever scores the most points. It’s the position where the best players pull furthest away from everyone else. If the top 10 at a position score far more than the players still available later in the draft, grabbing one early gives you an edge your league can’t make up. If the drop-off is small, you can wait and still get similar production. This page uses 2025 regular season PPR fantasy points from the {nflreadr} package to find which position rewards drafting early the most. This page is a work in progress.</p>
 <!-- SAVE PLOT AS PNG -->
 </section>
-</section>
-<section id="plot-header" class="level2">
-<h2 class="anchored" data-anchor-id="plot-header">Plot Header</h2>
-<p><img src="../../pages/project/figs/mpg-by-wt-for-cyl.png" class="img-fluid" style="width:80.0%" alt="This is alt-text for describing the plot for screen readers ..."></p>
+<section id="how-fast-each-position-drops-off" class="level2">
+<h2 class="anchored" data-anchor-id="how-fast-each-position-drops-off">How Fast Each Position Drops Off</h2>
+<p><img src="../../pages/project/figs/position-dropoff.png" class="img-fluid" style="width:80.0%" alt="Line chart showing 2025 season PPR fantasy points by rank within position for quarterbacks, running backs, wide receivers, and tight ends, with a dashed line marking the top 10."></p>
+<p>Each line is the top 40 players at a position, ranked by how many fantasy points they scored in 2025. The steeper the line drops, the more it hurts to wait on that position. Running backs drop the hardest. The top 10 guys put up around 320 points, but the next 10 were only around 225. That’s about 100 points you’re leaving on the table if you miss out on an elite back. Quarterbacks start just as high, but there’s a big cliff right after the top 12. Receivers are the opposite. They pretty much flatten out from around 8th to 22nd, so you can usually still grab a solid one later. Tight end is kind of its own thing. The best tight end beat the second best by over 100 points, and after that everyone’s basically the same.</p>
 
 
 </section>
