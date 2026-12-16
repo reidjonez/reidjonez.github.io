@@ -74,21 +74,35 @@
     "href": "index.html",
     "title": "Reid Jones",
     "section": "",
-    "text": "I’m a senior at Claremont McKenna College studying Economics with a Data Science sequence. I’m interested in real estate with a little bit of finance, and I also like using data to tell clearer stories. Outside of class, I am the captain of the CMS Men’s Basketball team, serve as Senior Class President, and work as an RA for the apartments on campus."
+    "text": "I’m a senior at Claremont McKenna College studying Economics with a Data Science sequence. I’m most interested in real estate and finance, and I like using data to turn messy numbers into a clear story. Outside the classroom I captain the CMS men’s basketball team, serve as Senior Class President, and work as an RA for the senior apartments."
   },
   {
     "objectID": "index.html#education",
     "href": "index.html#education",
     "title": "Reid Jones",
     "section": "Education",
-    "text": "Education\nClaremont McKenna College | Claremont, CA B.A. in Economics, Data Science Sequence | 2023 - 2027"
+    "text": "Education\nClaremont McKenna College, Claremont, CA\nB.A. in Economics, Data Science Sequence\n2023 to 2027"
   },
   {
     "objectID": "index.html#experience",
     "href": "index.html#experience",
     "title": "Reid Jones",
     "section": "Experience",
-    "text": "Experience\nKroll, Real Estate Advisory Group | Summer Analyst | Summer 2026\nWaterford Property Company | Summer Analyst | Summer 2025\nClaremont McKenna College | Senior Class President | 2026 - 2027\nClaremont McKenna College | Resident Assistant | 2026 - 2027\nCMS Men’s Basketball | Team Captain | 2025 - Present"
+    "text": "Experience\nSummer Analyst, Kroll, Real Estate Advisory Group\nSummer 2026\nSummer Analyst, Waterford Property Company\nSummer 2025"
+  },
+  {
+    "objectID": "index.html#leadership",
+    "href": "index.html#leadership",
+    "title": "Reid Jones",
+    "section": "Leadership",
+    "text": "Leadership\nTeam Captain, CMS Men’s Basketball\n2025 to Present\nSenior Class President, Claremont McKenna College\n2026 to 2027\nResident Assistant, Claremont McKenna College\n2026 to 2027"
+  },
+  {
+    "objectID": "index.html#projects",
+    "href": "index.html#projects",
+    "title": "Reid Jones",
+    "section": "Projects",
+    "text": "Projects\nGo For It: How the NFL Stopped Punting on 4th Down\nHow NFL coaches went from punting to going for it on 4th down, built in R with 20 seasons of play-by-play data."
   },
   {
     "objectID": "now.html",
