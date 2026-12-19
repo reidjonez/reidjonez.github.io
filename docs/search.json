@@ -107,15 +107,8 @@
   {
     "objectID": "now.html",
     "href": "now.html",
-    "title": "This is my now.qmd page title",
+    "title": "Now",
     "section": "",
-    "text": "This is a Quarto website."
-  },
-  {
-    "objectID": "now.html#this-is-a-header",
-    "href": "now.html#this-is-a-header",
-    "title": "This is my now.qmd page title",
-    "section": "This is a header",
-    "text": "This is a header\nWith content …\n\nAnd a sub-header\nAnd more content …\nMy Now page\nMy Project page\nGo back home"
+    "text": "Last updated December 2026\nHere’s what I’m focused on right now.\n\nFinishing my senior year at Claremont McKenna, studying Economics with a Data Science sequence.\nCaptaining the CMS men’s basketball team for our 2026 to 2027 season.\nServing as Senior Class President and planning events for the Class of 2027.\nWorking as an RA for the senior apartments.\nGetting better at telling stories with data. My latest project looks at how NFL coaches learned to punt less on 4th down."
   }
 ]

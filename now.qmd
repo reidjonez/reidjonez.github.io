@@ -1,20 +1,13 @@
 ---
-title: "This is my now.qmd page title"
+title: "Now"
 ---
 
-This is a Quarto website.
+*Last updated December 2026*
 
-## This is a header
+Here's what I'm focused on right now.
 
-With content ... 
-
-### And a sub-header 
-
-And more content ... 
-
-
-[My Now page](now.qmd)
-
-[My Project page](pages/project/index.qmd)
-
-[Go back home](index.qmd)
+- **Finishing my senior year** at Claremont McKenna, studying Economics with a Data Science sequence.
+- **Captaining the CMS men's basketball team** for our 2026 to 2027 season.
+- **Serving as Senior Class President** and planning events for the Class of 2027.
+- **Working as an RA** for the senior apartments.
+- **Getting better at telling stories with data.** My latest project looks at [how NFL coaches learned to punt less on 4th down](pages/project/index.qmd).
