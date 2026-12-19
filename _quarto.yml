@@ -5,7 +5,7 @@ project:
   output-dir: docs
   render:
     - "index.qmd"  # index/landing page
-    - "about.qmd"  # about page
+    # - "about.qmd"  # about page (optional, not used)
     - "now.qmd"    # now page
     - "pages/"     # page files
     - "!posts/"    # don't render blog posts
@@ -27,9 +27,9 @@ website:
       - href: index.qmd               # index/home page
         text: "Reid Jones"            # home page title (instead of title:)
       
-      # now page hidden until it has content
-      # - href: now.qmd
-      #   text: Now
+      # now page
+      - href: now.qmd
+        text: Now
       
       # about page hidden; bio lives on the home page
       # - href: about.qmd

@@ -4,11 +4,13 @@
 # GitHub: reidjonez
 # Date Created: 2026-12-15
 #
-# Purpose: This script downloads NFL play-by-play data for the
-# 2006 to 2025 seasons with {nflreadr}, keeps regular season
-# 4th down plays, saves them as a raw .rds file, codes each play
-# as a punt, field goal, or go for it, removes plays that are
-# not real coaching decisions, and saves the cleaned data.
+# Purpose: This script reads the raw 4th down data saved in this
+# repo, codes each play as a punt, field goal, or go for it,
+# removes plays that are not real coaching decisions, and saves
+# the cleaned data. If the raw file is missing, the script first
+# downloads NFL play-by-play for the 2006 to 2025 seasons with
+# {nflreadr}, keeps regular season 4th downs, and saves them as
+# the raw .rds file.
 #
 # Note on raw data: full play-by-play has hundreds of columns
 # and about a million plays, which is too large for the repo.
@@ -28,11 +30,11 @@
 
 library(here)
 library(dplyr)
-library(purrr)
-library(nflreadr)
+# {nflreadr} and {purrr} are only needed to download the raw data
+# again, so they are called with :: in that step
 
 ################################################################
-# Download play-by-play and keep raw 4th down plays
+# Get raw 4th down plays (download only if needed)
 
 # seasons covered by the project
 project_seasons <- 2006:2025
@@ -60,31 +62,38 @@ raw_columns <- c(
   "epa"
 )
 
-# load one season at a time so memory stays manageable,
-# keeping only regular season 4th downs and the needed columns
-fourth_down_raw <- project_seasons |>
-  map(
-    .f = \(one_season) {
-      load_pbp(seasons = one_season) |>
-        filter(
-          season_type == "REG",
-          down == 4
-        ) |>
-        select(all_of(raw_columns))
-    }
-  ) |>
-  list_rbind()
-
-# save raw 4th down plays for reproducibility
-saveRDS(
-  object = fourth_down_raw,
-  file = here(
-    "pages",
-    "project",
-    "data",
-    "fourth_down_2006_2025_raw.rds"
-  )
+# where the raw 4th down plays are saved
+raw_path <- here(
+  "pages",
+  "project",
+  "data",
+  "fourth_down_2006_2025_raw.rds"
 )
+
+# only download if the raw file is not already in the repo
+if (!file.exists(raw_path)) {
+  # load one season at a time so memory stays manageable,
+  # keeping only regular season 4th downs and the needed columns
+  project_seasons |>
+    purrr::map(
+      .f = \(one_season) {
+        nflreadr::load_pbp(seasons = one_season) |>
+          filter(
+            season_type == "REG",
+            down == 4
+          ) |>
+          select(all_of(raw_columns))
+      }
+    ) |>
+    purrr::list_rbind() |>
+    # save raw 4th down plays for reproducibility
+    saveRDS(
+      file = raw_path
+    )
+}
+
+# read the raw 4th down plays
+fourth_down_raw <- readRDS(file = raw_path)
 
 ################################################################
 # Clean: keep real decisions and code each one
@@ -105,8 +114,20 @@ fourth_down_clean <- fourth_down_raw |>
   ) |>
   mutate(
     # use current team abbreviations (OAK to LV, SD to LAC, STL to LA)
-    team = clean_team_abbrs(abbr = posteam),
-    opponent = clean_team_abbrs(abbr = defteam),
+    team = case_match(
+      .x = posteam,
+      "OAK" ~ "LV",
+      "SD" ~ "LAC",
+      "STL" ~ "LA",
+      .default = posteam
+    ),
+    opponent = case_match(
+      .x = defteam,
+      "OAK" ~ "LV",
+      "SD" ~ "LAC",
+      "STL" ~ "LA",
+      .default = defteam
+    ),
     # code the coach's decision
     decision = case_when(
       play_type == "punt" ~ "Punt",
@@ -170,4 +191,3 @@ saveRDS(
 
 ################################################################
 # End of script
-

@@ -1,21 +1,23 @@
 ---
-title: "Go For It: How the NFL Stopped Punting on 4th Down"
+title: "Go For It: How the NFL Learned to Punt Less on 4th Down"
 toc: true
 toc-title: "On this page"
 toc-location: left
 ---
 
-For a long time, 4th down in the NFL was pretty predictable. The punter jogged out, or the kicker if the team was close enough, and that was it. Going for it was something you did when you were desperate. That's changed a lot. Now it feels like every week some coach keeps his offense on the field when they only need a yard or two, and the announcers barely react anymore.
+For a long time, 4th down in the NFL was pretty predictable. The punter jogged out, or the kicker if the team was close enough, and that was usually the end of the drive. Back in 2006, an economist named David Romer looked at NFL games from 1998 to 2000 and found that teams were kicking a lot more than they should have if they wanted the best chance to win (Romer, 2006). Coaches didn't change overnight, but they have changed. In 2025, teams kept the offense on the field more than twice as often as they did in 2006.
 
 Quick football crash course if you don't watch much: an offense gets four tries, called downs, to move the ball 10 yards. If they make it, they get a fresh set of four tries (a first down). If they get to 4th down and still haven't made it, the coach has three options:
 
 - **Punt:** kick the ball away so the other team starts far from your end zone.
 - **Kick a field goal:** if you're close enough, kick it through the uprights for 3 points.
-- **Go for it:** run one more play and try to get the rest of the yards. If it works, you keep the ball (or even score a touchdown). If it fails, the other team gets the ball right there.
+- **Go for it:** run one more play and try to get the rest of the yards. If the play gets there, the team **converts** and keeps the ball (or even scores a touchdown). If the play comes up short, the other team gets the ball right there.
 
-So the question I wanted to answer is pretty simple: **how did NFL coaches go from automatically punting on 4th down to going for it, and did it actually pay off?**
+"Go for it" is the actual football term, so that's what I use the whole way through. It always means running a play on 4th down instead of kicking.
 
-To figure that out I pulled play-by-play data from the {nflreadr} package for every regular season from 2006 to 2025. I only kept 4th downs where the coach actually had a choice. That meant taking out plays wiped out by penalties, kneel downs, games that were already decided, and teams losing late that had to go for it no matter what. What's left is 61,689 real 4th down decisions.
+The question I wanted to answer is pretty simple: **how did NFL coaches go from almost always kicking on 4th down to going for it a lot more, and did the gamble pay off?**
+
+To figure that out I pulled play-by-play data from the {nflreadr} package (Ho & Carl, 2026) for every regular season from 2006 to 2025. I only kept 4th downs where the coach actually had a choice. That meant taking out plays wiped out by penalties, kneel downs, games that were basically decided (one team had less than a 5% chance to win), and teams losing in the final 2 minutes that had to go for it no matter what. What's left is 61,689 real 4th down decisions.
 
 One thing to know before the plots: **green is always going for it, blue is a field goal, and gray is a punt.** When I compare two time periods, gray is 2006 to 2010 ("then") and green is 2021 to 2025 ("now").
 
@@ -237,13 +239,13 @@ p_zones <- ggplot(
   ) +
   labs(
     title = glue(
-      "<span style='color:{punt_color}'>Punt</span> when far, ",
-      "<span style='color:{fg_color}'>kick</span> when close, ",
-      "<span style='color:{go_color}'>go for it</span> in between"
+      "Teams mostly <span style='color:{punt_color}'>punt</span> when far ",
+      "and <span style='color:{fg_color}'>kick field goals</span> when close"
     ),
     subtitle = glue(
       "What coaches chose on 4th down in each part of the field, 2021 to 2025 (*n* = {comma(n_zone)} plays)<br>",
-      "Top = backed up near their own end zone, bottom = close to scoring"
+      "Top = backed up near their own end zone, bottom = close to scoring. ",
+      "<span style='color:{go_color}'>**Green = go for it**</span>"
     ),
     x = NULL,
     y = NULL,
@@ -258,7 +260,9 @@ p_zones <- ggplot(
       size = 12,
       face = "bold"
     ),
-    panel.grid.major.y = element_blank()
+    panel.grid.major.y = element_blank(),
+    # extra room on the right so the 100% label isn't cut off
+    plot.margin = margin(t = 5.5, r = 20, b = 5.5, l = 5.5)
   )
 ```
 
@@ -275,9 +279,11 @@ save_plot_as_png(
 
 ## What 4th Down Looks Like Now
 
+Before getting into how things changed, here's where things stand right now.
+
 ![](/pages/project/figs/decisions-by-zone.png){width=100% fig-alt="Stacked bar chart of 4th down decisions by field position from 2021 to 2025. Teams punt 99 percent of the time inside their own 20, go for it about 20 to 25 percent of the time from midfield to the other team's goal line, and kick field goals most of the time once they're inside the other team's 40."}
 
-Before getting into how things changed, here's where things stand right now. Each bar is a different part of the field. The top one is a team stuck deep by its own end zone, and the bottom one is a team right by the other team's end zone. Backed up inside your own 20, it's not even a question. Teams punt 99% of the time. Once you're inside the other team's 40 the field goal takes over, and near the goal line nobody punts at all. The middle is where it gets interesting. Around midfield teams go for it about 1 in 5 times, and on the other side of the 50 it's closer to 1 in 4. That's the part of the field where coaches have a real decision to make, and it's where most of this story happens.
+Each bar is a different part of the field. The top one is a team stuck deep by its own end zone, and the bottom one is a team right by the other team's end zone. Backed up inside their own 20, teams punt 99% of the time. Once they're inside the other team's 40 the field goal takes over, and inside the 20 nobody punts at all. Going for it is never the most common choice in any of these zones, but there's a big difference between them. Teams almost never go for it deep in their own end, do it about 1 in 5 times around midfield, and about 1 in 4 times once they're inside the other team's 40.
 
 ```{r, plot-decision-share-over-time}
 #| echo: false
@@ -371,7 +377,7 @@ p_area <- ggplot(
     ),
     subtitle = glue(
       "What coaches chose on 4th down each season, out of 100% (*n* = {comma(n_all)} plays)<br>",
-      "Most of the new go for its replaced <span style='color:{punt_color}'>**punts**</span>"
+      "The extra green mostly came out of <span style='color:{punt_color}'>**punts**</span>"
     ),
     x = NULL,
     y = NULL,
@@ -399,117 +405,11 @@ save_plot_as_png(
 
 ## The Big Shift
 
-![](/pages/project/figs/decision-share-over-time.png){width=100% fig-alt="Stacked area chart of the share of punts, field goals, and go for it attempts each season from 2006 to 2025. Going for it stays around 7 to 8 percent until 2018, then climbs to about 18 percent by 2025 while punts shrink."}
+That's the picture today. Back in 2006 there was a lot less green.
 
-Each season on this chart adds up to 100%, split into the three choices. For the first 12 years or so, it barely moves. Teams went for it around 7 or 8% of the time and punted about two thirds of the time. Then around 2018 the green starts climbing and keeps going. By 2025 teams went for it on about 18% of their 4th downs, more than double where it started. Field goals stayed pretty flat the whole time, so the extra go for its came almost entirely out of punts, which dropped from about 69% of 4th downs to about 55%.
+![](/pages/project/figs/decision-share-over-time.png){width=100% fig-alt="Stacked area chart of the share of punts, field goals, and go for it attempts each season from 2006 to 2025. Going for it stays between 6 and 10 percent through 2017, then climbs to about 18 percent by 2025 while punts shrink."}
 
-```{r, plot-short-yardage-line}
-#| echo: false
-#| message: false
-#| warning: false
-
-# go for it rate each season, short distance vs everything else
-go_by_distance <- fourth_downs |>
-  group_by(
-    season,
-    distance
-  ) |>
-  summarise(
-    go_rate = mean(decision == "Go for it"),
-    n = n(),
-    .groups = "drop"
-  )
-
-# end of each line, for direct labels
-distance_labels <- go_by_distance |>
-  filter(
-    season == max(season)
-  )
-
-short_first <- go_by_distance |>
-  filter(season == min(season), distance == "Needed 1 or 2 yards") |>
-  pull(go_rate)
-
-short_last <- distance_labels |>
-  filter(distance == "Needed 1 or 2 yards") |>
-  pull(go_rate)
-
-p_short <- ggplot(
-  data = go_by_distance,
-  mapping = aes(
-    x = season,
-    y = go_rate,
-    color = distance
-  )
-) +
-  # one line per distance
-  geom_line(
-    linewidth = 1.2
-  ) +
-  # dots on each season
-  geom_point(
-    size = 2
-  ) +
-  # label at the end of each line instead of a legend
-  geom_text(
-    data = distance_labels,
-    mapping = aes(
-      label = distance
-    ),
-    hjust = 0,
-    nudge_x = 0.4,
-    fontface = "bold",
-    size = 3.8
-  ) +
-  scale_color_manual(
-    values = c(
-      "Needed 1 or 2 yards" = go_color,
-      "Needed 3+ yards" = punt_color
-    )
-  ) +
-  scale_x_continuous(
-    breaks = c(2006, 2010, 2015, 2020, 2025),
-    expand = expansion(mult = c(0.02, 0.3))
-  ) +
-  scale_y_continuous(
-    labels = label_percent(),
-    limits = c(0, 0.7),
-    breaks = seq(from = 0, to = 0.7, by = 0.1),
-    expand = expansion(mult = c(0, 0.02))
-  ) +
-  labs(
-    title = glue(
-      "<span style='color:{go_color}'>Needing 1 or 2 yards</span>, going for it went from ",
-      "{percent(short_first, accuracy = 1)} to {percent(short_last, accuracy = 1)}"
-    ),
-    subtitle = glue(
-      "How often teams went for it, split by yards needed for a first down (*n* = {comma(n_all)} plays)"
-    ),
-    x = NULL,
-    y = "Went for it",
-    caption = data_caption
-  ) +
-  project_theme +
-  theme(
-    legend.position = "none",
-    panel.grid.major.x = element_blank()
-  )
-```
-
-```{r, saveplot-short-yardage-line}
-#| message: false
-#| warning: false
-#| include: false
-
-save_plot_as_png(
-  plot = p_short,
-  file_name = "short-yardage-go-rate.png"
-)
-```
-
-![](/pages/project/figs/short-yardage-go-rate.png){width=100% fig-alt="Line chart of how often teams went for it each season. When they needed 1 or 2 yards it rises from 26 percent in 2006 to 62 percent in 2025, with the big jump starting in 2018. When they needed 3 or more yards it only rises from about 3 to 7 percent."}
-
-Splitting it up by how many yards teams needed makes the change a lot easier to see. When they only needed 1 or 2 yards, coaches went for it about 26% of the time in 2006. By 2025 that was 62%, so going for it is now the normal call in that spot. You can see the jump start in 2018. When teams needed 3 or more yards, it only went from about 3% to about 7%. Pretty much the whole shift is coaches getting comfortable going for it when they're a yard or two away.
+Each season on this chart adds up to 100%, split into the three choices. For the first 12 seasons the green part barely moves, staying somewhere between 6% and 10% of 4th downs while teams punted about two thirds of the time. Then around 2018 the green starts climbing. By 2025 teams went for it on about 18% of their 4th downs, up from about 7% in 2006. Punts dropped from about 69% to 55%. Most of that drop turned into going for it, but not all of it. Field goals went up a little too, from about 24% to 28%.
 
 ```{r, plot-distance-then-now}
 #| echo: false
@@ -518,6 +418,27 @@ Splitting it up by how many yards teams needed makes the change a lot easier to 
 
 # yards needed groups, in order from shortest to longest
 distance_levels <- c("1 yard", "2 yards", "3 yards", "4-5 yards", "6-10 yards", "11+ yards")
+
+# how much of the growth in going for it came from needing 1 or 2 yards:
+# each distance's go for it plays as a share of all 4th downs, then vs now
+growth_by_distance <- fourth_downs |>
+  filter(
+    !is.na(era)
+  ) |>
+  group_by(
+    era
+  ) |>
+  summarise(
+    short_go = mean(decision == "Go for it" & ydstogo <= 2),
+    all_go = mean(decision == "Go for it"),
+    .groups = "drop"
+  ) |>
+  arrange(
+    era
+  )
+
+short_share_of_growth <- diff(growth_by_distance$short_go) /
+  diff(growth_by_distance$all_go)
 
 # go for it rate for each distance, then (2006 to 2010) vs now (2021 to 2025)
 distance_eras <- fourth_downs |>
@@ -629,9 +550,121 @@ save_plot_as_png(
 
 ## Where Did Coaches Change Most?
 
+So where did all that extra going for it come from? The biggest clue is how many yards the offense needed.
+
 ![](/pages/project/figs/distance-then-now.png){width=100% fig-alt="Side by side bar chart of how often teams went for it by yards needed, 2006 to 2010 compared with 2021 to 2025. Needing 1 yard it went from 42 to 68 percent, 2 yards from 13 to 35 percent, and 3 yards from 7 to 21 percent. Needing 6 or more yards it barely changed and stayed under 4 percent."}
 
-Here then and now sit right next to each other, gray for 2006 to 2010 and green for 2021 to 2025, split up by how many yards the offense needed. Start on the left. Needing just 1 yard, teams went from going for it 42% of the time to 68%, so it's now the call more than two thirds of the time. Needing 2 yards it nearly tripled, from 13% to 35%, and needing 3 it tripled too, from 7% to 21%. Then look at the right side. Once teams need 6 or more yards, the gray and green bars are about the same and both are tiny. Coaches got a lot bolder when the first down was close and stayed just as careful when it was far away.
+Gray is 2006 to 2010 and green is 2021 to 2025. Start on the left. Needing just 1 yard, teams went from going for it 42% of the time to 68%, so that's now the call more than two thirds of the time. Needing 2 yards, the rate nearly tripled, from 13% to 35%. Needing 3 yards, the rate tripled too, from 7% to 21%, and 4 or 5 yards about doubled. Then look at the right side. Once teams need 6 or more yards, the gray and green bars are about the same and both are tiny. Coaches got a lot bolder when the first down was close and stayed just as careful when the first down was far away.
+
+```{r, plot-short-yardage-line}
+#| echo: false
+#| message: false
+#| warning: false
+
+# go for it rate each season, short distance vs everything else
+go_by_distance <- fourth_downs |>
+  group_by(
+    season,
+    distance
+  ) |>
+  summarise(
+    go_rate = mean(decision == "Go for it"),
+    n = n(),
+    .groups = "drop"
+  )
+
+# end of each line, for direct labels
+distance_labels <- go_by_distance |>
+  filter(
+    season == max(season)
+  )
+
+short_first <- go_by_distance |>
+  filter(season == min(season), distance == "Needed 1 or 2 yards") |>
+  pull(go_rate)
+
+short_last <- distance_labels |>
+  filter(distance == "Needed 1 or 2 yards") |>
+  pull(go_rate)
+
+p_short <- ggplot(
+  data = go_by_distance,
+  mapping = aes(
+    x = season,
+    y = go_rate,
+    color = distance
+  )
+) +
+  # one line per distance
+  geom_line(
+    linewidth = 1.2
+  ) +
+  # dots on each season
+  geom_point(
+    size = 2
+  ) +
+  # label at the end of each line instead of a legend
+  geom_text(
+    data = distance_labels,
+    mapping = aes(
+      label = distance
+    ),
+    hjust = 0,
+    nudge_x = 0.4,
+    fontface = "bold",
+    size = 3.8
+  ) +
+  scale_color_manual(
+    values = c(
+      "Needed 1 or 2 yards" = go_color,
+      "Needed 3+ yards" = punt_color
+    )
+  ) +
+  scale_x_continuous(
+    breaks = c(2006, 2010, 2015, 2020, 2025),
+    expand = expansion(mult = c(0.02, 0.36))
+  ) +
+  scale_y_continuous(
+    labels = label_percent(),
+    limits = c(0, 0.7),
+    breaks = seq(from = 0, to = 0.7, by = 0.1),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  labs(
+    title = glue(
+      "<span style='color:{go_color}'>Needing 1 or 2 yards</span>, going for it went from ",
+      "{percent(short_first, accuracy = 1)} to {percent(short_last, accuracy = 1)}"
+    ),
+    subtitle = glue(
+      "How often teams went for it, split by yards needed for a first down (*n* = {comma(n_all)} plays)"
+    ),
+    x = NULL,
+    y = "Went for it",
+    caption = data_caption
+  ) +
+  project_theme +
+  theme(
+    legend.position = "none",
+    panel.grid.major.x = element_blank()
+  )
+```
+
+```{r, saveplot-short-yardage-line}
+#| message: false
+#| warning: false
+#| include: false
+
+save_plot_as_png(
+  plot = p_short,
+  file_name = "short-yardage-go-rate.png"
+)
+```
+
+The shortest distances matter the most. About `r percent(x = short_share_of_growth, accuracy = 1)` of the growth in going for it came from plays where teams needed only 1 or 2 yards, so here's that group on its own, season by season.
+
+![](/pages/project/figs/short-yardage-go-rate.png){width=100% fig-alt="Line chart of how often teams went for it each season. When they needed 1 or 2 yards it rises from 26 percent in 2006 to 62 percent in 2025, with the big jump starting in 2018. When they needed 3 or more yards it only rises from about 3 to 7 percent."}
+
+When teams needed 1 or 2 yards, coaches went for it about 26% of the time in 2006. By 2025 that was 62%, so going for it is now the normal call in that spot. The timing shows up here too. The green line goes up and down for years, then jumps from 29% in 2017 to 40% in 2018 and mostly keeps climbing from there. When teams needed 3 or more yards, the rate only went from about 3% to about 7%. That gray line looks flat because it mixes the 3 to 5 yard plays, which did change, with all the long ones that didn't.
 
 ```{r, plot-team-dumbbell}
 #| echo: false
@@ -738,15 +771,19 @@ p_dumbbell <- ggplot(
 
 save_plot_as_png(
   plot = p_dumbbell,
-  file_name = "team-dumbbell.png"
+  file_name = "team-dumbbell.png",
+  # taller than the other plots so 32 team names fit
+  height = 7
 )
 ```
 
-## Who Changed First?
+## Which Teams Changed the Most?
+
+The whole league got more aggressive, but not every team moved the same amount.
 
 ![](/pages/project/figs/team-dumbbell.png){width=100% fig-alt="Dumbbell chart of each NFL team's go for it rate in 2006 to 2010 versus 2021 to 2025, sorted by change. 30 of 32 teams went up, led by the Lions going from about 7.5 percent to 27 percent. Only the Patriots and Texans went down."}
 
-Every row is a team. The gray dot is how often they went for it from 2006 to 2010, the green dot is 2021 to 2025, and they're sorted by who changed the most. Almost the whole league slid to the right, with 30 of 32 teams going for it more now. The Lions are in their own world, jumping from about 7.5% to 27%, which is almost 20 points. The only two teams that went the other way are the Patriots and the Texans, and the Patriots were one of the most aggressive teams back then, so they kind of started ahead of everybody. The Jaguars are interesting too, since they were already going for it a lot early on and barely moved.
+Every row is a team. The gray dot is how often they went for it from 2006 to 2010, the green dot is 2021 to 2025, and the teams are sorted by how much they changed. Almost the whole league slid to the right, with 30 of 32 teams going for it more now. The Lions changed the most by far, jumping from about 7% to 27%, which is almost 20 points. The only two teams that went the other way are the Patriots and the Texans, and both of them were near the top of the league back then. The Jaguars are interesting too. They had the highest rate of anybody early on and barely moved.
 
 ```{r, plot-top-team-seasons}
 #| echo: false
@@ -846,16 +883,18 @@ save_plot_as_png(
 )
 ```
 
+Averaging five seasons together can hide a really aggressive year, so this next one looks at single seasons.
+
 ![](/pages/project/figs/top-team-seasons.png){width=100% fig-alt="Lollipop chart of the 15 highest single season go for it rates by any team from 2006 to 2025. 14 of the 15 came in 2018 or later, led by the 2024 Lions at about 30 percent. The 2007 Jaguars at 28 percent are the only older season."}
 
-These are the 15 seasons where a team went for it the most, out of all 640 team seasons in the data. 14 of them came in 2018 or later, and the Lions show up five times, every season from 2021 to 2025. The 2024 Lions are at the top, going for it on about 30% of their 4th downs. The one old school exception is the 2007 Jaguars at 28%, who were way ahead of their time. A season like that used to be a one off, and now a handful of teams do it every year.
+These are the 15 highest go for it rates out of all 640 team seasons in the data. 14 of them came in 2018 or later, and the Lions show up five times, every season from 2021 to 2025. The 2024 Lions are at the top, going for it on about 30% of their 4th downs. The one older exception is the 2007 Jaguars at 28%, more than ten years before the rest of the league caught on. A season like that used to be a one off, and in 2025 alone six different teams made this list.
 
 ```{r, plot-conversion-line}
 #| echo: false
 #| message: false
 #| warning: false
 
-# how often going for it worked each season (first down or touchdown), by distance
+# how often teams converted each season (first down or touchdown), by distance
 conversions <- fourth_downs |>
   filter(
     decision == "Go for it"
@@ -911,7 +950,7 @@ p_convert <- ggplot(
   ) +
   scale_x_continuous(
     breaks = c(2006, 2010, 2015, 2020, 2025),
-    expand = expansion(mult = c(0.02, 0.3))
+    expand = expansion(mult = c(0.02, 0.36))
   ) +
   scale_y_continuous(
     labels = label_percent(),
@@ -921,13 +960,13 @@ p_convert <- ggplot(
   ) +
   labs(
     title = glue(
-      "Teams went for it way more, and it <span style='color:{go_color}'>still worked</span> as often"
+      "Teams went for it way more and <span style='color:{go_color}'>converted just as often</span>"
     ),
     subtitle = glue(
-      "How often going for it worked (first down or touchdown) each season (*n* = {comma(n_attempts)} tries)"
+      "How often teams converted (first down or touchdown) when they went for it (*n* = {comma(n_attempts)} tries)"
     ),
     x = NULL,
-    y = "Worked",
+    y = "Converted",
     caption = data_caption
   ) +
   project_theme +
@@ -948,11 +987,13 @@ save_plot_as_png(
 )
 ```
 
-## Did It Pay Off?
+## Did Going for It Convert, and Was the Risk Worth It?
 
-![](/pages/project/figs/conversion-rate.png){width=100% fig-alt="Line chart of how often going for it worked each season. When teams needed 1 or 2 yards it worked about 65 percent of the time the whole way through, and when they needed 3 or more yards it worked about 40 to 45 percent of the time, even as teams tried it about twice as much."}
+Going for it more only makes sense if teams actually convert. If coaches were just getting reckless, they'd be trying in worse spots and failing more.
 
-You'd think that if teams start going for it twice as much, they'd be trying it in worse spots and failing more. That didn't really happen. When teams needed 1 or 2 yards, it worked about 65% of the time from 2006 to 2010, and it still worked about 65% of the time from 2021 to 2025. It bounces around from year to year, but the line stays pretty flat. When they needed 3 or more yards it actually went up a little, from about 40% to 45%. So teams roughly doubled how often they tried it and didn't get any worse at it.
+![](/pages/project/figs/conversion-rate.png){width=100% fig-alt="Line chart of how often teams converted each season when they went for it. Needing 1 or 2 yards they converted about 65 percent of the time in both 2006 to 2010 and 2021 to 2025. Needing 3 or more yards they converted about 40 to 45 percent of the time, even as teams went for it about twice as much."}
+
+That didn't really happen. When teams needed 1 or 2 yards, they converted about 65% of the time from 2006 to 2010 and about 65% of the time from 2021 to 2025. The line bounces around from year to year but doesn't trend up or down. When teams needed 3 or more yards, the conversion rate was about 40% back then and about 45% now. So teams went for it close to twice as often and didn't get any worse at converting.
 
 ```{r, plot-hundred-tries}
 #| echo: false
@@ -1083,7 +1124,7 @@ p_waffle <- ggplot(
   ) +
   labs(
     title = glue(
-      "Needing 1 or 2 yards, going for it <span style='color:{go_color}'>works {n_worked} out of 100 times</span>"
+      "Needing 1 or 2 yards, teams <span style='color:{go_color}'>convert {n_worked} out of 100 tries</span>"
     ),
     subtitle = glue(
       "Every square is 1 out of 100 tries, based on all {comma(nrow(short_tries))} times teams<br>",
@@ -1112,9 +1153,11 @@ save_plot_as_png(
 )
 ```
 
+Percentages can feel abstract, so picture 100 tries from the last five seasons where a team needed 1 or 2 yards.
+
 ![](/pages/project/figs/hundred-tries.png){width=100% fig-alt="Grid of 100 squares showing what happened when teams went for it needing 1 or 2 yards from 2021 to 2025: 10 squares are touchdowns, 55 are first downs, and 35 were stopped short."}
 
-Picture 100 times a team went for it needing 1 or 2 yards. The dark green squares are touchdowns, the green ones are first downs, and the gray ones got stopped short and gave the ball away. 65 of the 100 worked and 35 didn't. So when a coach keeps his offense out there in that spot, the odds are on his side about 2 out of every 3 times.
+The dark green squares are touchdowns, the lighter green ones are first downs, and the gray ones got stopped short and gave the ball away. 65 of the 100 converted and 35 didn't. So when a coach keeps his offense out there needing a yard or two, his team converts about 2 out of every 3 times.
 
 ```{r, plot-points-lollipop}
 #| echo: false
@@ -1236,9 +1279,11 @@ save_plot_as_png(
 )
 ```
 
+Converting is only half the question. Going for it also has to beat the other choices, so this plot compares all three in the same kind of spot.
+
 ![](/pages/project/figs/points-by-choice.png){width=100% fig-alt="Lollipop chart of average points gained or lost per play when teams needed 1 or 2 yards between the 30 yard lines. Going for it gains about 0.45 points, a field goal gains about 0.15, and punting loses about 0.33."}
 
-This one gets at whether going for it is actually the smart call. To keep it fair, I only looked at plays where teams needed 1 or 2 yards somewhere between the 30 yard lines, where all three choices are realistic. Every spot on the field is worth a certain number of points on average, based on what teams usually end up scoring from there, and this chart shows whether each choice moved that number up or down. Going for it comes out at about +0.45 points and punting at about -0.33. That's a swing of almost a full point every time, and over a whole season it adds up fast. Field goals land in between, which makes sense since every kick from here is 47 yards or longer.
+To keep the comparison fair, I only looked at plays where teams needed 1 or 2 yards somewhere between the two 30 yard lines. The points here come from a stat called expected points, which estimates how many points a team can expect from a given spot based on which team usually scores next (Baldwin, 2021). The chart shows whether each choice moved that number up or down. Going for it comes out at about +0.45 points and punting at about -0.33, a gap of roughly three quarters of a point per play. Field goals land in between, but there were only 292 of them, since every kick from here is about 47 yards or longer.
 
 ```{r, plot-score-dumbbell}
 #| echo: false
@@ -1373,20 +1418,42 @@ save_plot_as_png(
 )
 ```
 
-## Is It Just Teams That Are Losing?
+## Do Only Losing Teams Go for It?
+
+One other explanation is that teams only go for it when they're behind and feel like they have to. I already took out the desperation plays at the end of games, and this splits everything else up by the score when the coach made the call.
 
 ![](/pages/project/figs/score-then-now.png){width=100% fig-alt="Dumbbell chart of how often teams went for it by the score, 2006 to 2010 compared with 2021 to 2025. Losing by 9 or more went from 13 to 23 percent, losing by 1 to 8 from 10 to 18 percent, tied from 7 to 13 percent, winning by 1 to 8 from 7 to 13 percent, and winning by 9 or more from 6 to 10 percent."}
 
-A lot of people assume teams only go for it when they're losing and have to. I already took out the desperation plays at the end of games, and this splits everything else up by the score when the coach made the call. Gray is then and green is now. Teams that are losing do go for it a little more, which makes sense. Look at how much every row moved, though. Tied games went from 7% to 13%, and even teams winning by 9 or more went from 6% to 10%. Pretty much every situation almost doubled, so coaches got braver whether they were ahead, behind, or tied.
+Gray is then and green is now. Teams that are losing do go for it more, which makes sense. Look at how much every row moved, though. Tied games went from 7% to 13%, and even teams winning by 9 or more went from 6% to 10%. Every situation went up by more than half, and most came close to doubling, so coaches got braver whether they were ahead, behind, or tied.
 
-## So, Did Going For It Win Out?
+## So, What Changed?
 
-Pretty much, yeah. From 2006 through 2017, coaches went for it on about 7 or 8% of 4th downs and punted about two thirds of the time. Around 2018 that started changing fast, and by 2025 teams were going for it on about 18% of their 4th downs. Nearly all of that came from one spot, when a team only needed a yard or two. Needing just 1 yard, going for it went from 42% of the time to 68%, while long distances barely moved.
+Punting is still the most common call on 4th down, but not by as much as it used to be. From 2006 through 2017, coaches went for it on somewhere between 6% and 10% of 4th downs. Around 2018 that number started climbing, and by 2025 it was about 18%. Most of the growth came when teams needed only a yard or two, with some more from 3 to 5 yards. Past that, coaches play it about as safe as they always have.
 
-The change spread across the whole league. 30 of 32 teams go for it more now, 14 of the 15 most aggressive seasons in this data came in 2018 or later, and the Lions have pretty much built their identity around it. And teams go for it almost twice as often whether they're winning, losing, or tied.
+The change spread across almost the whole league. 30 of 32 teams go for it more now, and 14 of the 15 most aggressive seasons in this data came in 2018 or later. Teams also go for it more often whether they're winning, losing, or tied.
 
-It paid off, too. Teams kept converting about 65% of the time when they needed 1 or 2 yards, even after trying it twice as much, and between the 30s going for it gained about 0.45 points per play on average while punting lost about 0.33.
+The gamble looks like it paid off, too. Teams kept converting about 65% of the time when they needed 1 or 2 yards, even while going for it a lot more. Between the 30s, going for it gained about 0.45 expected points on average while punting lost about 0.33. That lines up with what Romer (2006) argued almost 20 years ago, that teams were kicking too much.
 
-If I'm a coach facing 4th and 1 near midfield, I'm keeping the offense out there. At this point the numbers make it an easy call.
+There are a few reasons to be careful with that, though. Expected points are estimates, not actual final scores. Coaches also don't pick randomly. Better offenses probably go for it more and convert more, so some of the gap between going for it and punting comes from the teams and not only the decision. The payoff has also gotten smaller, from about +0.49 points in 2006 to 2010 to about +0.33 in 2021 to 2025. And this data shows that coaches changed, but not why.
 
-A couple of things to keep in mind. The points numbers are averages based on what usually happens from each spot on the field, not actual final scores. Better teams probably go for it more and also convert more, so some of these differences come from the teams themselves and not only from the decision.
+Even so, if I'm a coach facing 4th and 1 near midfield, I'm leaning toward keeping the offense out there.
+
+## Why the Plots Look This Way
+
+People compare values most accurately when they sit along the same scale (Cleveland & McGill, 1984). That's why most of these plots use bars, dots, or lines on one shared axis, and why going for it always sits on the flat edge of the stacked plots, where changes are easiest to see. It's also why then and now sit right next to each other instead of in separate plots.
+
+Color choices can mislead people or leave out colorblind readers (Crameri et al., 2020), so the main green and blue come from a palette made to be colorblind friendly (Okabe & Ito, 2008). Each decision keeps the same color on every plot. I also labeled things directly where I could, so you don't have to keep looking back at a legend.
+
+## References
+
+Baldwin, B. (2021). *nflfastR EP, WP, CP, xYAC, and xPass models*. Open Source Football. <https://opensourcefootball.com/posts/2020-09-28-nflfastr-ep-wp-and-cp-models/>
+
+Cleveland, W. S., & McGill, R. (1984). Graphical perception: Theory, experimentation, and application to the development of graphical methods. *Journal of the American Statistical Association, 79*(387), 531-554. <https://doi.org/10.2307/2288400>
+
+Crameri, F., Shephard, G. E., & Heron, P. J. (2020). The misuse of colour in science communication. *Nature Communications, 11*, 5444. <https://doi.org/10.1038/s41467-020-19160-7>
+
+Ho, T., & Carl, S. (2026). *nflreadr: Download 'nflverse' data* [R package]. <https://nflreadr.nflverse.com>
+
+Okabe, M., & Ito, K. (2008). *Color universal design (CUD): How to make figures and presentations that are friendly to colorblind people*. JFly. <https://jfly.uni-koeln.de/color/>
+
+Romer, D. (2006). Do firms maximize? Evidence from professional football. *Journal of Political Economy, 114*(2), 340-365. <https://doi.org/10.1086/501171>

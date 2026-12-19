@@ -43,6 +43,5 @@ B.A. in Economics, Data Science Sequence\
 
 ## Projects
 
-**[Go For It: How the NFL Stopped Punting on 4th Down](pages/project/index.qmd)**\
+**[Go For It: How the NFL Learned to Punt Less on 4th Down](pages/project/index.qmd)**\
 How NFL coaches went from punting to going for it on 4th down, built in R with 20 seasons of play-by-play data.
-
