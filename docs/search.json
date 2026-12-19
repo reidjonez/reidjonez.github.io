@@ -63,6 +63,13 @@
     "text": "Why the Plots Look This Way\nPeople are best at comparing things when they’re lined up on the same scale (Cleveland & McGill, 1984). That’s why most of these plots are just bars, dots, or lines on one axis. It’s also why going for it always sits on the flat edge of the stacked plots, where changes are easiest to see, and why then and now are right next to each other instead of in separate plots.\nBad color choices can mislead people or leave out anyone who’s colorblind (Crameri et al., 2020), so the main colors come from a palette that was made to be colorblind friendly (Okabe & Ito, 2008). I went with orange for going for it and blue for field goals because those two are easy to tell apart, and gray for punts so the orange pops. The shades change a little between the day and night versions, but the colors always mean the same thing. I also put labels right on the plots where I could, so you don’t have to keep looking back at a legend."
   },
   {
+    "objectID": "pages/project/index.html#what-i-learned-about-using-ai",
+    "href": "pages/project/index.html#what-i-learned-about-using-ai",
+    "title": "Go For It: How the NFL Learned to Punt Less on 4th Down",
+    "section": "What I Learned About Using AI",
+    "text": "What I Learned About Using AI\nI really enjoyed using AI to make something cool out of what I learned in this class. It helped me with the code and plots of course but I also used it to build the fun part, which is the stadium you’ve been scrolling through. You can switch between a day game and a night game, and there’s a running back on the sideline who runs the whole field with you.\nThe biggest thing this class made me realize is how important it is to know what you’re doing before you hand a task to AI. If you don’t, what you get back is pretty basic and repetitive, and sometimes it’s just wrong. Knowing what makes a good plot is what let me tell it what to fix."
+  },
+  {
     "objectID": "pages/project/index.html#references",
     "href": "pages/project/index.html#references",
     "title": "Go For It: How the NFL Learned to Punt Less on 4th Down",
@@ -109,6 +116,6 @@
     "href": "now.html",
     "title": "Now",
     "section": "",
-    "text": "Last updated December 2026\nRight now I’m in the middle of my senior year at Claremont McKenna and trying to make the most of it. Basketball season is going, so a lot of my time is spent in the gym with the team. When I’m not there, I’m usually planning something for the Class of 2027 as Senior Class President or helping out around the senior apartments as an RA. I’ve also been getting more into data this year, and I just finished a project on how NFL coaches learned to punt less on 4th down, which was a fun way to mix sports with what I’ve been learning in class. And when I get a free afternoon, I’m probably golfing, playing ping pong, or finding somewhere new to check out."
+    "text": "Last updated December 2026\nI just got done with all of my finals, and I’m taking a much needed 5 day break before I head back to campus to play basketball and start on some new projects with new data sets. The last thing I finished was my final project for my Data Visualization class, and I had a blast with it. My favorite part was figuring out how to use AI to my advantage. I like to think of it as taking the bull by the horns, and not letting the bull take me."
   }
 ]
