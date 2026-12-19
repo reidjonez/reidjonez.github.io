@@ -1,0 +1,107 @@
+<!-- A player who runs from the goal line to the other end zone as you scroll.
+     He only shows up on the project page, and scores when the story ends. -->
+<script>
+(() => {
+  const story = document.querySelector("#so-what-changed");
+  if (!story) return;
+
+  const bar = document.createElement("div");
+  bar.className = "runner-bar";
+  bar.setAttribute("aria-hidden", "true");
+  const numbers = [10, 20, 30, 40, 50, 40, 30, 20, 10]
+    .map((n, i) => `<span style="left:${(i + 1) * 10}%">${n}</span>`).join("");
+  bar.innerHTML = `
+    <div class="runner-grass">
+      <div class="runner-yards">${numbers}</div>
+      <div class="runner-zone start">PUNT</div>
+      <div class="runner-zone finish">GO</div>
+    </div>
+    <div class="runner-track">
+      <svg class="runner" viewBox="0 0 66 66" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g class="lean">
+          <path class="arm-back" stroke="#b84a00" stroke-width="5"/>
+          <path class="leg-back" stroke="#c9ced8" stroke-width="6.5"/>
+          <path class="shoe-back" stroke="#11182b" stroke-width="5"/>
+          <path class="leg-front" stroke="#f4f6fb" stroke-width="6.5"/>
+          <path class="shoe-front" stroke="#11182b" stroke-width="5"/>
+          <path d="M31 38L34 23" stroke="#e56a10" stroke-width="13"/>
+          <text x="33" y="34" text-anchor="middle" font-family="Arial" font-weight="700" font-size="10" fill="#fff">4</text>
+          <circle cx="37" cy="11" r="8" fill="#e56a10"/>
+          <path d="M34 3.5Q36 8 35 18" stroke="#fff" stroke-width="2"/>
+          <path d="M44 10H48V16H42M44 13H48" stroke="#dfe4ee" stroke-width="1.6"/>
+          <g class="ball"><ellipse rx="6.5" ry="4" fill="#7a3d16"/><path d="M-3 0H3" stroke="#fff" stroke-width="1.2"/></g>
+          <path class="arm-front" stroke="#ff8a2b" stroke-width="5"/>
+        </g>
+      </svg>
+    </div>
+    <div class="runner-cheer">Touchdown!</div>`;
+  document.body.appendChild(bar);
+
+  const player = bar.querySelector(".runner");
+  const track = bar.querySelector(".runner-track");
+  const yards = bar.querySelector(".runner-yards");
+  const part = (name) => bar.querySelector("." + name);
+  const bend = (x, y, angle, length) =>
+    [x + Math.sin(angle) * length, y + Math.cos(angle) * length];
+
+  // draw one leg: thigh, shin, and shoe
+  const drawLeg = (side, phase) => {
+    const thigh = Math.sin(phase) * 0.95 + 0.15;
+    const shin = thigh - 0.25 - Math.max(0, Math.cos(phase)) * 1.25;
+    const [kx, ky] = bend(30, 40, thigh, 11);
+    const [fx, fy] = bend(kx, ky, shin, 11);
+    part("leg-" + side).setAttribute("d", `M30 40L${kx} ${ky}L${fx} ${fy}`);
+    part("shoe-" + side).setAttribute("d", `M${fx} ${fy + 1}l5 ${-shin * 2}`);
+  };
+
+  let lastY = window.scrollY;
+  let facing = 1;
+
+  const move = () => {
+    // the run ends when the last paragraph of the story is on screen
+    const end = story.getBoundingClientRect().bottom + window.scrollY
+      - window.innerHeight + bar.offsetHeight;
+    const progress = Math.min(1, Math.max(0, window.scrollY / Math.max(1, end)));
+    const scored = progress >= 1;
+
+    if (window.scrollY !== lastY) facing = window.scrollY > lastY ? 1 : -1;
+    lastY = window.scrollY;
+
+    // 0 to 100 yards, then a few more steps into the end zone
+    const field = yards.offsetWidth;
+    const x = scored ? track.offsetWidth : progress * field;
+    player.style.left = x + "px";
+    bar.classList.toggle("scored", scored);
+
+    const lean = part("lean");
+    if (scored) {
+      player.style.transform = "none";
+      lean.setAttribute("transform", "");
+      part("leg-back").setAttribute("d", "M30 40L26 51L24 61");
+      part("shoe-back").setAttribute("d", "M24 62h5");
+      part("leg-front").setAttribute("d", "M32 40L37 51L39 61");
+      part("shoe-front").setAttribute("d", "M39 62h5");
+      part("arm-back").setAttribute("d", "M30 23L21 14L20 2");
+      part("arm-front").setAttribute("d", "M37 23L49 15L51 3");
+      part("ball").setAttribute("transform", "translate(52 -3) rotate(-50)");
+    } else {
+      const phase = x / 13;
+      player.style.transform = facing < 0 ? "scaleX(-1)" : "none";
+      lean.setAttribute("transform", `translate(0 ${-Math.abs(Math.cos(phase)) * 2}) rotate(9 30 40)`);
+      drawLeg("front", phase);
+      drawLeg("back", phase + Math.PI);
+      const swing = Math.sin(phase);
+      const [ex, ey] = bend(33, 23, -swing * 0.9 - 0.2, 9);
+      const [hx, hy] = bend(ex, ey, -swing * 0.9 + 1.2, 8);
+      part("arm-back").setAttribute("d", `M33 23L${ex} ${ey}L${hx} ${hy}`);
+      part("arm-front").setAttribute("d", "M34 24L32 33L41 32");
+      part("ball").setAttribute("transform", "translate(41 29) rotate(-25)");
+    }
+  };
+
+  window.addEventListener("scroll", move, { passive: true });
+  window.addEventListener("resize", move);
+  window.addEventListener("load", move);
+  move();
+})();
+</script>

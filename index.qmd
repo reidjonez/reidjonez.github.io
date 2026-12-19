@@ -1,47 +1,81 @@
 ---
-title: "Reid Jones"
-about:
-  template: trestles
-  image: files/profile-pic.jpg
-  image-width: 14em
-  image-shape: round
-  links:
-    - icon: linkedin
-      text: LinkedIn
-      href: https://www.linkedin.com/in/reidjones22
-    - icon: file-earmark-pdf
-      text: Resume
-      href: files/resume.pdf
+pagetitle: "Reid Jones"
+page-layout: full
+body-classes: home-page
 ---
+
+::: {.hero}
+::: {.hero-photo}
+![](files/profile-pic.jpg){fig-alt="Reid Jones"}
+:::
+
+::: {.hero-text}
+# Reid Jones
 
 I'm a senior at Claremont McKenna College studying Economics with a Data Science sequence. I'm most interested in real estate and finance, and I like using data to turn messy numbers into a clear story. Outside the classroom I captain the CMS men's basketball team, serve as Senior Class President, and work as an RA for the senior apartments.
 
+::: {.hero-links}
+[LinkedIn](https://www.linkedin.com/in/reidjones22) [GitHub](https://github.com/reidjonez) [Resume](files/resume.pdf) [See my project](#project)
+:::
+:::
+:::
+
+::: {.drive #project}
+## [Go For It: How the NFL Learned to Punt Less on 4th Down](pages/project/index.qmd)
+
+How NFL coaches went from almost always kicking to going for it a lot more on 4th down, built in R with 20 seasons of play-by-play data.
+
+::: {.stats}
+::: {}
+[7% to 18%]{.stat-number}
+of 4th downs where teams went for it, 2006 to 2025
+:::
+
+::: {}
+[30 of 32]{.stat-number}
+teams go for it more now than they used to
+:::
+
+::: {}
+[65 of 100]{.stat-number}
+tries convert when teams need only 1 or 2 yards
+:::
+:::
+
+[Read the project](pages/project/index.qmd)
+:::
+
+::: {.roster}
+::: {}
 ## Education
 
-**Claremont McKenna College**, Claremont, CA\
+**Claremont McKenna College**\
 B.A. in Economics, Data Science Sequence\
 *2023 to 2027*
+:::
 
+::: {}
 ## Experience
 
-**Summer Analyst**, Kroll, Real Estate Advisory Group\
+**Summer Analyst**\
+Kroll, Real Estate Advisory Group\
 *Summer 2026*
 
-**Summer Analyst**, Waterford Property Company\
+**Summer Analyst**\
+Waterford Property Company\
 *Summer 2025*
+:::
 
+::: {}
 ## Leadership
 
 **Team Captain**, CMS Men's Basketball\
 *2025 to Present*
 
-**Senior Class President**, Claremont McKenna College\
+**Senior Class President**, CMC\
 *2026 to 2027*
 
-**Resident Assistant**, Claremont McKenna College\
+**Resident Assistant**, CMC\
 *2026 to 2027*
-
-## Projects
-
-**[Go For It: How the NFL Learned to Punt Less on 4th Down](pages/project/index.qmd)**\
-How NFL coaches went from punting to going for it on 4th down, built in R with 20 seasons of play-by-play data.
+:::
+:::

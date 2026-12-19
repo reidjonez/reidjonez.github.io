@@ -1,5 +1,6 @@
 ---
 title: "Go For It: How the NFL Learned to Punt Less on 4th Down"
+body-classes: panel-page
 toc: true
 toc-title: "On this page"
 toc-location: left
@@ -19,7 +20,7 @@ The question I wanted to answer is pretty simple: **how did NFL coaches go from 
 
 To figure that out I pulled play-by-play data from the {nflreadr} package (Ho & Carl, 2026) for every regular season from 2006 to 2025. I only kept 4th downs where the coach actually had a choice. That meant taking out plays wiped out by penalties, kneel downs, games that were basically decided (one team had less than a 5% chance to win), and teams losing in the final 2 minutes that had to go for it no matter what. What's left is 61,689 real 4th down decisions.
 
-One thing to know before the plots: **green is always going for it, blue is a field goal, and gray is a punt.** When I compare two time periods, gray is 2006 to 2010 ("then") and green is 2021 to 2025 ("now").
+One thing to know before the plots: **orange is always going for it, blue is a field goal, and gray is a punt.** When I compare two time periods, gray is 2006 to 2010 ("then") and orange is 2021 to 2025 ("now").
 
 ```{r, loading-libraries-and-functions}
 #| message: false
@@ -44,9 +45,20 @@ source(file = here("pages", "project", "src", "functions", "save_plot_as_png.R")
 #| warning: false
 #| include: false
 
-# The cleaning script (pages/project/src/data/clean_fourth_down_data.R)
-# downloads 20 seasons of play-by-play, so it is run on its own instead of
-# every time this page renders. This reads the cleaned file it saved.
+# run the cleaning script, which reads the raw data in the repo and saves
+# the cleaned file (it only downloads play-by-play if the raw file is missing)
+source(
+  file = here(
+    "pages",
+    "project",
+    "src",
+    "data",
+    "clean_fourth_down_data.R"
+  ),
+  local = TRUE
+)
+
+# read the cleaned file the script saved
 fourth_downs <- readRDS(file = here(
   "pages",
   "project",
@@ -61,41 +73,70 @@ fourth_downs <- readRDS(file = here(
 #| warning: false
 #| include: false
 
-# one color per decision, used on every plot (Okabe-Ito, colorblind friendly)
-go_color <- "#009E73"
-fg_color <- "#0072B2"
-punt_color <- "#999999"
-
-decision_colors <- c(
-  "Go for it" = go_color,
-  "Field goal" = fg_color,
-  "Punt" = punt_color
+# Every plot is drawn twice: once for the day version of the site and once
+# for the night version. Both use the Okabe-Ito colorblind friendly palette,
+# with orange for going for it, blue for field goals, and gray for punts.
+day_colors <- list(
+  go = "#D55E00", # orange-red
+  fg = "#0072B2", # blue
+  punt = "#858585", # gray
+  td = "#8A3A00", # darker orange for touchdowns
+  inside = "white", # text on top of bars
+  title = "gray15",
+  text = "gray35",
+  line = "gray80", # connecting lines
+  grid = "gray92",
+  card = "#FFFFFF" # plot background
 )
 
-# "then" in gray, "now" in the go for it color
-then_color <- "#999999"
-now_color <- go_color
+night_colors <- list(
+  go = "#E69F00", # bright orange
+  fg = "#56B4E9", # sky blue
+  punt = "#A3ABB8", # light gray
+  td = "#D55E00", # darker orange for touchdowns
+  inside = "#0E1730",
+  title = "#F4F6FB",
+  text = "#C3CBDB",
+  line = "#55617D",
+  grid = "#2A3655",
+  card = "#16213F"
+)
 
-# darker green for touchdowns in the 100 tries plot
-td_color <- "#00573F"
+# color for each decision
+decision_colors <- function(colors) {
+  c(
+    "Go for it" = colors$go,
+    "Field goal" = colors$fg,
+    "Punt" = colors$punt
+  )
+}
 
 # caption used on every plot
 data_caption <- "Data source: nflreadr play-by-play, 2006 to 2025 regular seasons"
 
 # shared look for every plot
-project_theme <- theme_minimal(base_size = 12) +
+project_theme <- function(colors) {
+  theme_minimal(base_size = 12) +
   theme(
+    # plot background matches the day or night page
+    plot.background = element_rect(
+      fill = colors$card,
+      color = NA
+    ),
+    panel.grid.major = element_line(
+      color = colors$grid
+    ),
     # bold title that can render colored words
     plot.title = element_markdown(
       face = "bold",
       size = 15,
-      color = "gray15",
+      color = colors$title,
       margin = margin(b = 5)
     ),
     # gray subtitle that can render colored words and line breaks (<br>)
     plot.subtitle = element_markdown(
       size = 10.5,
-      color = "gray40",
+      color = colors$text,
       lineheight = 1.2,
       margin = margin(b = 10)
     ),
@@ -103,7 +144,7 @@ project_theme <- theme_minimal(base_size = 12) +
     plot.caption = element_text(
       face = "italic",
       size = 8,
-      color = "gray50",
+      color = colors$text,
       hjust = 0
     ),
     # line the title and caption up with the left edge of the plot
@@ -113,13 +154,28 @@ project_theme <- theme_minimal(base_size = 12) +
     panel.grid.minor = element_blank(),
     # softer gray axis text and titles
     axis.text = element_text(
-      color = "gray25"
+      color = colors$text
     ),
     axis.title = element_text(
-      color = "gray35",
+      color = colors$text,
       size = 10.5
     )
   )
+}
+
+# draw a plot with the day colors and the night colors, and save both
+save_day_and_night <- function(make_plot, file_name, height = 4.5) {
+  save_plot_as_png(
+    plot = make_plot(day_colors),
+    file_name = paste0(file_name, ".png"),
+    height = height
+  )
+  save_plot_as_png(
+    plot = make_plot(night_colors),
+    file_name = paste0(file_name, "-night.png"),
+    height = height
+  )
+}
 
 # team nicknames so readers don't have to know abbreviations
 team_names <- c(
@@ -197,73 +253,75 @@ zone_labels <- zone_shares |>
 
 n_zone <- sum(zone_shares$n)
 
-p_zones <- ggplot(
-  data = zone_shares,
-  mapping = aes(
-    x = share,
-    y = zone,
-    fill = decision
-  )
-) +
-  # stacked bars with go for it on the left baseline
-  geom_col(
-    position = position_stack(reverse = TRUE),
-    width = 0.75
-  ) +
-  # bold percent labels inside each segment
-  geom_text(
-    data = zone_labels,
+make_zones_plot <- function(colors) {
+  ggplot(
+    data = zone_shares,
     mapping = aes(
-      label = percent(x = share, accuracy = 1)
-    ),
-    position = position_stack(
-      vjust = 0.5,
-      reverse = TRUE
-    ),
-    color = "white",
-    fontface = "bold",
-    size = 3.8
+      x = share,
+      y = zone,
+      fill = decision
+    )
   ) +
-  # decision colors
-  scale_fill_manual(
-    values = decision_colors
-  ) +
-  # your own end zone at the top, theirs at the bottom
-  scale_y_discrete(
-    limits = rev
-  ) +
-  # bars start right at zero
-  scale_x_continuous(
-    labels = label_percent(),
-    expand = expansion(mult = c(0, 0.01))
-  ) +
-  labs(
-    title = glue(
-      "Teams mostly <span style='color:{punt_color}'>punt</span> when far ",
-      "and <span style='color:{fg_color}'>kick field goals</span> when close"
-    ),
-    subtitle = glue(
-      "What coaches chose on 4th down in each part of the field, 2021 to 2025 (*n* = {comma(n_zone)} plays)<br>",
-      "Top = backed up near their own end zone, bottom = close to scoring. ",
-      "<span style='color:{go_color}'>**Green = go for it**</span>"
-    ),
-    x = NULL,
-    y = NULL,
-    caption = data_caption
-  ) +
-  project_theme +
-  theme(
-    # colors in the title replace the legend
-    legend.position = "none",
-    # bigger, bold zone labels
-    axis.text.y = element_text(
-      size = 12,
-      face = "bold"
-    ),
-    panel.grid.major.y = element_blank(),
-    # extra room on the right so the 100% label isn't cut off
-    plot.margin = margin(t = 5.5, r = 20, b = 5.5, l = 5.5)
-  )
+    # stacked bars with go for it on the left baseline
+    geom_col(
+      position = position_stack(reverse = TRUE),
+      width = 0.75
+    ) +
+    # bold percent labels inside each segment
+    geom_text(
+      data = zone_labels,
+      mapping = aes(
+        label = percent(x = share, accuracy = 1)
+      ),
+      position = position_stack(
+        vjust = 0.5,
+        reverse = TRUE
+      ),
+      color = colors$inside,
+      fontface = "bold",
+      size = 3.8
+    ) +
+    # decision colors
+    scale_fill_manual(
+      values = decision_colors(colors)
+    ) +
+    # your own end zone at the top, theirs at the bottom
+    scale_y_discrete(
+      limits = rev
+    ) +
+    # bars start right at zero
+    scale_x_continuous(
+      labels = label_percent(),
+      expand = expansion(mult = c(0, 0.01))
+    ) +
+    labs(
+      title = glue(
+        "Teams mostly <span style='color:{colors$punt}'>punt</span> when far ",
+        "and <span style='color:{colors$fg}'>kick field goals</span> when close"
+      ),
+      subtitle = glue(
+        "What coaches chose on 4th down in each part of the field, 2021 to 2025 (*n* = {comma(n_zone)} plays)<br>",
+        "Top = backed up near their own end zone, bottom = close to scoring. ",
+        "<span style='color:{colors$go}'>**Orange = go for it**</span>"
+      ),
+      x = NULL,
+      y = NULL,
+      caption = data_caption
+    ) +
+    project_theme(colors) +
+    theme(
+      # colors in the title replace the legend
+      legend.position = "none",
+      # bigger, bold zone labels
+      axis.text.y = element_text(
+        size = 12,
+        face = "bold"
+      ),
+      panel.grid.major.y = element_blank(),
+      # extra room on the right so the 100% label isn't cut off
+      plot.margin = margin(t = 5.5, r = 20, b = 5.5, l = 5.5)
+    )
+}
 ```
 
 ```{r, saveplot-decisions-by-zone}
@@ -271,9 +329,9 @@ p_zones <- ggplot(
 #| warning: false
 #| include: false
 
-save_plot_as_png(
-  plot = p_zones,
-  file_name = "decisions-by-zone.png"
+save_day_and_night(
+  make_plot = make_zones_plot,
+  file_name = "decisions-by-zone"
 )
 ```
 
@@ -281,7 +339,13 @@ save_plot_as_png(
 
 Before getting into how things changed, here's where things stand right now.
 
+::: {.day-plot}
 ![](/pages/project/figs/decisions-by-zone.png){width=100% fig-alt="Stacked bar chart of 4th down decisions by field position from 2021 to 2025. Teams punt 99 percent of the time inside their own 20, go for it about 20 to 25 percent of the time from midfield to the other team's goal line, and kick field goals most of the time once they're inside the other team's 40."}
+:::
+
+::: {.night-plot}
+![](/pages/project/figs/decisions-by-zone-night.png){width=100% fig-alt="Stacked bar chart of 4th down decisions by field position from 2021 to 2025. Teams punt 99 percent of the time inside their own 20, go for it about 20 to 25 percent of the time from midfield to the other team's goal line, and kick field goals most of the time once they're inside the other team's 40."}
+:::
 
 Each bar is a different part of the field. The top one is a team stuck deep by its own end zone, and the bottom one is a team right by the other team's end zone. Backed up inside their own 20, teams punt 99% of the time. Once they're inside the other team's 40 the field goal takes over, and inside the 20 nobody punts at all. Going for it is never the most common choice in any of these zones, but there's a big difference between them. Teams almost never go for it deep in their own end, do it about 1 in 5 times around midfield, and about 1 in 4 times once they're inside the other team's 40.
 
@@ -330,66 +394,68 @@ area_labels <- season_shares |>
 
 n_all <- nrow(fourth_downs)
 
-p_area <- ggplot(
-  data = season_shares,
-  mapping = aes(
-    x = season,
-    y = share,
-    fill = decision
-  )
-) +
-  # stacked areas with go for it on the flat bottom
-  geom_area(
-    position = position_stack(reverse = TRUE),
-    alpha = 0.9,
-    color = "white",
-    linewidth = 0.3
-  ) +
-  # label each band directly instead of a legend
-  geom_text(
-    data = area_labels,
+make_area_plot <- function(colors) {
+  ggplot(
+    data = season_shares,
     mapping = aes(
-      y = y_mid,
-      label = decision
-    ),
-    color = "white",
-    fontface = "bold",
-    size = 4.2
+      x = season,
+      y = share,
+      fill = decision
+    )
   ) +
-  # decision colors
-  scale_fill_manual(
-    values = decision_colors
-  ) +
-  # every other season on the x axis
-  scale_x_continuous(
-    breaks = c(2006, 2010, 2015, 2020, 2025),
-    expand = expansion(mult = c(0, 0))
-  ) +
-  scale_y_continuous(
-    labels = label_percent(),
-    breaks = seq(from = 0, to = 1, by = 0.2),
-    expand = expansion(mult = c(0, 0))
-  ) +
-  labs(
-    title = glue(
-      "<span style='color:{go_color}'>Going for it</span> went from ",
-      "{percent(go_first, accuracy = 1)} to {percent(go_last, accuracy = 1)} of 4th downs"
-    ),
-    subtitle = glue(
-      "What coaches chose on 4th down each season, out of 100% (*n* = {comma(n_all)} plays)<br>",
-      "The extra green mostly came out of <span style='color:{punt_color}'>**punts**</span>"
-    ),
-    x = NULL,
-    y = NULL,
-    caption = data_caption
-  ) +
-  project_theme +
-  theme(
-    legend.position = "none",
-    panel.grid.major.x = element_blank(),
-    # extra room on the right so the 2025 label isn't cut off
-    plot.margin = margin(t = 5.5, r = 20, b = 5.5, l = 5.5)
-  )
+    # stacked areas with go for it on the flat bottom
+    geom_area(
+      position = position_stack(reverse = TRUE),
+      alpha = 0.9,
+      color = colors$card,
+      linewidth = 0.3
+    ) +
+    # label each band directly instead of a legend
+    geom_text(
+      data = area_labels,
+      mapping = aes(
+        y = y_mid,
+        label = decision
+      ),
+      color = colors$inside,
+      fontface = "bold",
+      size = 4.2
+    ) +
+    # decision colors
+    scale_fill_manual(
+      values = decision_colors(colors)
+    ) +
+    # every other season on the x axis
+    scale_x_continuous(
+      breaks = c(2006, 2010, 2015, 2020, 2025),
+      expand = expansion(mult = c(0, 0))
+    ) +
+    scale_y_continuous(
+      labels = label_percent(),
+      breaks = seq(from = 0, to = 1, by = 0.2),
+      expand = expansion(mult = c(0, 0))
+    ) +
+    labs(
+      title = glue(
+        "<span style='color:{colors$go}'>Going for it</span> went from ",
+        "{percent(go_first, accuracy = 1)} to {percent(go_last, accuracy = 1)} of 4th downs"
+      ),
+      subtitle = glue(
+        "What coaches chose on 4th down each season, out of 100% (*n* = {comma(n_all)} plays)<br>",
+        "The extra orange mostly came out of <span style='color:{colors$punt}'>**punts**</span>"
+      ),
+      x = NULL,
+      y = NULL,
+      caption = data_caption
+    ) +
+    project_theme(colors) +
+    theme(
+      legend.position = "none",
+      panel.grid.major.x = element_blank(),
+      # extra room on the right so the 2025 label isn't cut off
+      plot.margin = margin(t = 5.5, r = 20, b = 5.5, l = 5.5)
+    )
+}
 ```
 
 ```{r, saveplot-decision-share-over-time}
@@ -397,19 +463,25 @@ p_area <- ggplot(
 #| warning: false
 #| include: false
 
-save_plot_as_png(
-  plot = p_area,
-  file_name = "decision-share-over-time.png"
+save_day_and_night(
+  make_plot = make_area_plot,
+  file_name = "decision-share-over-time"
 )
 ```
 
 ## The Big Shift
 
-That's the picture today. Back in 2006 there was a lot less green.
+That's the picture today. Back in 2006 there was a lot less orange.
 
+::: {.day-plot}
 ![](/pages/project/figs/decision-share-over-time.png){width=100% fig-alt="Stacked area chart of the share of punts, field goals, and go for it attempts each season from 2006 to 2025. Going for it stays between 6 and 10 percent through 2017, then climbs to about 18 percent by 2025 while punts shrink."}
+:::
 
-Each season on this chart adds up to 100%, split into the three choices. For the first 12 seasons the green part barely moves, staying somewhere between 6% and 10% of 4th downs while teams punted about two thirds of the time. Then around 2018 the green starts climbing. By 2025 teams went for it on about 18% of their 4th downs, up from about 7% in 2006. Punts dropped from about 69% to 55%. Most of that drop turned into going for it, but not all of it. Field goals went up a little too, from about 24% to 28%.
+::: {.night-plot}
+![](/pages/project/figs/decision-share-over-time-night.png){width=100% fig-alt="Stacked area chart of the share of punts, field goals, and go for it attempts each season from 2006 to 2025. Going for it stays between 6 and 10 percent through 2017, then climbs to about 18 percent by 2025 while punts shrink."}
+:::
+
+Each season on this chart adds up to 100%, split into the three choices. For the first 12 seasons the orange part barely moves, staying somewhere between 6% and 10% of 4th downs while teams punted about two thirds of the time. Then around 2018 the orange starts climbing. By 2025 teams went for it on about 18% of their 4th downs, up from about 7% in 2006. Punts dropped from about 69% to 55%. Most of that drop turned into going for it, but not all of it. Field goals went up a little too, from about 24% to 28%.
 
 ```{r, plot-distance-then-now}
 #| echo: false
@@ -477,64 +549,66 @@ n_eras <- fourth_downs |>
   filter(!is.na(era)) |>
   nrow()
 
-p_distance <- ggplot(
-  data = distance_eras,
-  mapping = aes(
-    x = yards_needed,
-    y = go_rate,
-    fill = era
-  )
-) +
-  # then and now bars side by side for each distance
-  geom_col(
-    position = position_dodge(width = 0.8),
-    width = 0.75
-  ) +
-  # percent printed on top of every bar
-  geom_text(
+make_distance_plot <- function(colors) {
+  ggplot(
+    data = distance_eras,
     mapping = aes(
-      label = percent(x = go_rate, accuracy = 1)
-    ),
-    position = position_dodge(width = 0.8),
-    vjust = -0.5,
-    fontface = "bold",
-    size = 3.6,
-    color = "gray25"
-  ) +
-  scale_fill_manual(
-    values = c("2006 to 2010" = then_color, "2021 to 2025" = now_color)
-  ) +
-  # bars start at zero with room on top for the labels
-  scale_y_continuous(
-    labels = label_percent(),
-    limits = c(0, 0.75),
-    breaks = seq(from = 0, to = 0.7, by = 0.1),
-    expand = expansion(mult = c(0, 0))
-  ) +
-  labs(
-    title = glue(
-      "Needing just 1 yard, going for it jumped from ",
-      "<span style='color:{then_color}'>{percent(one_yard_then, accuracy = 1)}</span> to ",
-      "<span style='color:{now_color}'>{percent(one_yard_now, accuracy = 1)}</span>"
-    ),
-    subtitle = glue(
-      "How often teams went for it, by yards needed for a first down (*n* = {comma(n_eras)} plays)<br>",
-      "<span style='color:{then_color}'>**2006 to 2010**</span> vs ",
-      "<span style='color:{now_color}'>**2021 to 2025**</span>"
-    ),
-    x = "Yards needed for a first down",
-    y = "Went for it",
-    caption = data_caption
-  ) +
-  project_theme +
-  theme(
-    legend.position = "none",
-    panel.grid.major.x = element_blank(),
-    axis.text.x = element_text(
-      size = 11,
-      face = "bold"
+      x = yards_needed,
+      y = go_rate,
+      fill = era
     )
-  )
+  ) +
+    # then and now bars side by side for each distance
+    geom_col(
+      position = position_dodge(width = 0.8),
+      width = 0.75
+    ) +
+    # percent printed on top of every bar
+    geom_text(
+      mapping = aes(
+        label = percent(x = go_rate, accuracy = 1)
+      ),
+      position = position_dodge(width = 0.8),
+      vjust = -0.5,
+      fontface = "bold",
+      size = 3.6,
+      color = colors$title
+    ) +
+    scale_fill_manual(
+      values = c("2006 to 2010" = colors$punt, "2021 to 2025" = colors$go)
+    ) +
+    # bars start at zero with room on top for the labels
+    scale_y_continuous(
+      labels = label_percent(),
+      limits = c(0, 0.75),
+      breaks = seq(from = 0, to = 0.7, by = 0.1),
+      expand = expansion(mult = c(0, 0))
+    ) +
+    labs(
+      title = glue(
+        "Needing just 1 yard, going for it jumped from ",
+        "<span style='color:{colors$punt}'>{percent(one_yard_then, accuracy = 1)}</span> to ",
+        "<span style='color:{colors$go}'>{percent(one_yard_now, accuracy = 1)}</span>"
+      ),
+      subtitle = glue(
+        "How often teams went for it, by yards needed for a first down (*n* = {comma(n_eras)} plays)<br>",
+        "<span style='color:{colors$punt}'>**2006 to 2010**</span> vs ",
+        "<span style='color:{colors$go}'>**2021 to 2025**</span>"
+      ),
+      x = "Yards needed for a first down",
+      y = "Went for it",
+      caption = data_caption
+    ) +
+    project_theme(colors) +
+    theme(
+      legend.position = "none",
+      panel.grid.major.x = element_blank(),
+      axis.text.x = element_text(
+        size = 11,
+        face = "bold"
+      )
+    )
+}
 ```
 
 ```{r, saveplot-distance-then-now}
@@ -542,9 +616,9 @@ p_distance <- ggplot(
 #| warning: false
 #| include: false
 
-save_plot_as_png(
-  plot = p_distance,
-  file_name = "distance-then-now.png"
+save_day_and_night(
+  make_plot = make_distance_plot,
+  file_name = "distance-then-now"
 )
 ```
 
@@ -552,9 +626,15 @@ save_plot_as_png(
 
 So where did all that extra going for it come from? The biggest clue is how many yards the offense needed.
 
+::: {.day-plot}
 ![](/pages/project/figs/distance-then-now.png){width=100% fig-alt="Side by side bar chart of how often teams went for it by yards needed, 2006 to 2010 compared with 2021 to 2025. Needing 1 yard it went from 42 to 68 percent, 2 yards from 13 to 35 percent, and 3 yards from 7 to 21 percent. Needing 6 or more yards it barely changed and stayed under 4 percent."}
+:::
 
-Gray is 2006 to 2010 and green is 2021 to 2025. Start on the left. Needing just 1 yard, teams went from going for it 42% of the time to 68%, so that's now the call more than two thirds of the time. Needing 2 yards, the rate nearly tripled, from 13% to 35%. Needing 3 yards, the rate tripled too, from 7% to 21%, and 4 or 5 yards about doubled. Then look at the right side. Once teams need 6 or more yards, the gray and green bars are about the same and both are tiny. Coaches got a lot bolder when the first down was close and stayed just as careful when the first down was far away.
+::: {.night-plot}
+![](/pages/project/figs/distance-then-now-night.png){width=100% fig-alt="Side by side bar chart of how often teams went for it by yards needed, 2006 to 2010 compared with 2021 to 2025. Needing 1 yard it went from 42 to 68 percent, 2 yards from 13 to 35 percent, and 3 yards from 7 to 21 percent. Needing 6 or more yards it barely changed and stayed under 4 percent."}
+:::
+
+Gray is 2006 to 2010 and orange is 2021 to 2025. Start on the left. Needing just 1 yard, teams went from going for it 42% of the time to 68%, so that's now the call more than two thirds of the time. Needing 2 yards, the rate nearly tripled, from 13% to 35%. Needing 3 yards, the rate tripled too, from 7% to 21%, and 4 or 5 yards about doubled. Then look at the right side. Once teams need 6 or more yards, the gray and orange bars are about the same and both are tiny. Coaches got a lot bolder when the first down was close and stayed just as careful when the first down was far away.
 
 ```{r, plot-short-yardage-line}
 #| echo: false
@@ -587,66 +667,68 @@ short_last <- distance_labels |>
   filter(distance == "Needed 1 or 2 yards") |>
   pull(go_rate)
 
-p_short <- ggplot(
-  data = go_by_distance,
-  mapping = aes(
-    x = season,
-    y = go_rate,
-    color = distance
-  )
-) +
-  # one line per distance
-  geom_line(
-    linewidth = 1.2
-  ) +
-  # dots on each season
-  geom_point(
-    size = 2
-  ) +
-  # label at the end of each line instead of a legend
-  geom_text(
-    data = distance_labels,
+make_short_plot <- function(colors) {
+  ggplot(
+    data = go_by_distance,
     mapping = aes(
-      label = distance
-    ),
-    hjust = 0,
-    nudge_x = 0.4,
-    fontface = "bold",
-    size = 3.8
-  ) +
-  scale_color_manual(
-    values = c(
-      "Needed 1 or 2 yards" = go_color,
-      "Needed 3+ yards" = punt_color
+      x = season,
+      y = go_rate,
+      color = distance
     )
   ) +
-  scale_x_continuous(
-    breaks = c(2006, 2010, 2015, 2020, 2025),
-    expand = expansion(mult = c(0.02, 0.36))
-  ) +
-  scale_y_continuous(
-    labels = label_percent(),
-    limits = c(0, 0.7),
-    breaks = seq(from = 0, to = 0.7, by = 0.1),
-    expand = expansion(mult = c(0, 0.02))
-  ) +
-  labs(
-    title = glue(
-      "<span style='color:{go_color}'>Needing 1 or 2 yards</span>, going for it went from ",
-      "{percent(short_first, accuracy = 1)} to {percent(short_last, accuracy = 1)}"
-    ),
-    subtitle = glue(
-      "How often teams went for it, split by yards needed for a first down (*n* = {comma(n_all)} plays)"
-    ),
-    x = NULL,
-    y = "Went for it",
-    caption = data_caption
-  ) +
-  project_theme +
-  theme(
-    legend.position = "none",
-    panel.grid.major.x = element_blank()
-  )
+    # one line per distance
+    geom_line(
+      linewidth = 1.2
+    ) +
+    # dots on each season
+    geom_point(
+      size = 2
+    ) +
+    # label at the end of each line instead of a legend
+    geom_text(
+      data = distance_labels,
+      mapping = aes(
+        label = distance
+      ),
+      hjust = 0,
+      nudge_x = 0.4,
+      fontface = "bold",
+      size = 3.8
+    ) +
+    scale_color_manual(
+      values = c(
+        "Needed 1 or 2 yards" = colors$go,
+        "Needed 3+ yards" = colors$punt
+      )
+    ) +
+    scale_x_continuous(
+      breaks = c(2006, 2010, 2015, 2020, 2025),
+      expand = expansion(mult = c(0.02, 0.36))
+    ) +
+    scale_y_continuous(
+      labels = label_percent(),
+      limits = c(0, 0.7),
+      breaks = seq(from = 0, to = 0.7, by = 0.1),
+      expand = expansion(mult = c(0, 0.02))
+    ) +
+    labs(
+      title = glue(
+        "<span style='color:{colors$go}'>Needing 1 or 2 yards</span>, going for it went from ",
+        "{percent(short_first, accuracy = 1)} to {percent(short_last, accuracy = 1)}"
+      ),
+      subtitle = glue(
+        "How often teams went for it, split by yards needed for a first down (*n* = {comma(n_all)} plays)"
+      ),
+      x = NULL,
+      y = "Went for it",
+      caption = data_caption
+    ) +
+    project_theme(colors) +
+    theme(
+      legend.position = "none",
+      panel.grid.major.x = element_blank()
+    )
+}
 ```
 
 ```{r, saveplot-short-yardage-line}
@@ -654,17 +736,23 @@ p_short <- ggplot(
 #| warning: false
 #| include: false
 
-save_plot_as_png(
-  plot = p_short,
-  file_name = "short-yardage-go-rate.png"
+save_day_and_night(
+  make_plot = make_short_plot,
+  file_name = "short-yardage-go-rate"
 )
 ```
 
 The shortest distances matter the most. About `r percent(x = short_share_of_growth, accuracy = 1)` of the growth in going for it came from plays where teams needed only 1 or 2 yards, so here's that group on its own, season by season.
 
+::: {.day-plot}
 ![](/pages/project/figs/short-yardage-go-rate.png){width=100% fig-alt="Line chart of how often teams went for it each season. When they needed 1 or 2 yards it rises from 26 percent in 2006 to 62 percent in 2025, with the big jump starting in 2018. When they needed 3 or more yards it only rises from about 3 to 7 percent."}
+:::
 
-When teams needed 1 or 2 yards, coaches went for it about 26% of the time in 2006. By 2025 that was 62%, so going for it is now the normal call in that spot. The timing shows up here too. The green line goes up and down for years, then jumps from 29% in 2017 to 40% in 2018 and mostly keeps climbing from there. When teams needed 3 or more yards, the rate only went from about 3% to about 7%. That gray line looks flat because it mixes the 3 to 5 yard plays, which did change, with all the long ones that didn't.
+::: {.night-plot}
+![](/pages/project/figs/short-yardage-go-rate-night.png){width=100% fig-alt="Line chart of how often teams went for it each season. When they needed 1 or 2 yards it rises from 26 percent in 2006 to 62 percent in 2025, with the big jump starting in 2018. When they needed 3 or more yards it only rises from about 3 to 7 percent."}
+:::
+
+When teams needed 1 or 2 yards, coaches went for it about 26% of the time in 2006. By 2025 that was 62%, so going for it is now the normal call in that spot. The timing shows up here too. The orange line goes up and down for years, then jumps from 29% in 2017 to 40% in 2018 and mostly keeps climbing from there. When teams needed 3 or more yards, the rate only went from about 3% to about 7%. That gray line looks flat because it mixes the 3 to 5 yard plays, which did change, with all the long ones that didn't.
 
 ```{r, plot-team-dumbbell}
 #| echo: false
@@ -702,66 +790,68 @@ teams_up <- sum(team_eras$change > 0)
 top_team <- team_eras |>
   slice_max(order_by = change, n = 1)
 
-p_dumbbell <- ggplot(
-  data = team_eras,
-  mapping = aes(
-    y = team_name
-  )
-) +
-  # line connecting each team's then and now
-  geom_segment(
+make_dumbbell_plot <- function(colors) {
+  ggplot(
+    data = team_eras,
     mapping = aes(
-      x = then_rate,
-      xend = now_rate,
-      yend = team_name
-    ),
-    color = "gray80",
-    linewidth = 1
-  ) +
-  # then dot
-  geom_point(
-    mapping = aes(
-      x = then_rate
-    ),
-    color = then_color,
-    size = 2.6
-  ) +
-  # now dot
-  geom_point(
-    mapping = aes(
-      x = now_rate
-    ),
-    color = now_color,
-    size = 2.6
-  ) +
-  scale_x_continuous(
-    labels = label_percent(),
-    limits = c(0, 0.3),
-    breaks = seq(from = 0, to = 0.3, by = 0.05)
-  ) +
-  labs(
-    title = glue(
-      "{teams_up} of 32 teams go for it more <span style='color:{now_color}'>now</span> ",
-      "than they did <span style='color:{then_color}'>back then</span>"
-    ),
-    subtitle = glue(
-      "How often each team went for it on 4th down, ",
-      "<span style='color:{then_color}'>**2006 to 2010**</span> vs ",
-      "<span style='color:{now_color}'>**2021 to 2025**</span><br>",
-      "Sorted by how much it changed. The {top_team$team_name} jumped the most."
-    ),
-    x = "Went for it",
-    y = NULL,
-    caption = data_caption
-  ) +
-  project_theme +
-  theme(
-    panel.grid.major.y = element_blank(),
-    axis.text.y = element_text(
-      size = 8.5,
-      face = "bold"
+      y = team_name
     )
-  )
+  ) +
+    # line connecting each team's then and now
+    geom_segment(
+      mapping = aes(
+        x = then_rate,
+        xend = now_rate,
+        yend = team_name
+      ),
+      color = colors$line,
+      linewidth = 1
+    ) +
+    # then dot
+    geom_point(
+      mapping = aes(
+        x = then_rate
+      ),
+      color = colors$punt,
+      size = 2.6
+    ) +
+    # now dot
+    geom_point(
+      mapping = aes(
+        x = now_rate
+      ),
+      color = colors$go,
+      size = 2.6
+    ) +
+    scale_x_continuous(
+      labels = label_percent(),
+      limits = c(0, 0.3),
+      breaks = seq(from = 0, to = 0.3, by = 0.05)
+    ) +
+    labs(
+      title = glue(
+        "{teams_up} of 32 teams go for it more <span style='color:{colors$go}'>now</span> ",
+        "than they did <span style='color:{colors$punt}'>back then</span>"
+      ),
+      subtitle = glue(
+        "How often each team went for it on 4th down, ",
+        "<span style='color:{colors$punt}'>**2006 to 2010**</span> vs ",
+        "<span style='color:{colors$go}'>**2021 to 2025**</span><br>",
+        "Sorted by how much it changed. The {top_team$team_name} jumped the most."
+      ),
+      x = "Went for it",
+      y = NULL,
+      caption = data_caption
+    ) +
+    project_theme(colors) +
+    theme(
+      panel.grid.major.y = element_blank(),
+      axis.text.y = element_text(
+        size = 8.5,
+        face = "bold"
+      )
+    )
+}
 ```
 
 ```{r, saveplot-team-dumbbell}
@@ -769,9 +859,9 @@ p_dumbbell <- ggplot(
 #| warning: false
 #| include: false
 
-save_plot_as_png(
-  plot = p_dumbbell,
-  file_name = "team-dumbbell.png",
+save_day_and_night(
+  make_plot = make_dumbbell_plot,
+  file_name = "team-dumbbell",
   # taller than the other plots so 32 team names fit
   height = 7
 )
@@ -781,9 +871,15 @@ save_plot_as_png(
 
 The whole league got more aggressive, but not every team moved the same amount.
 
+::: {.day-plot}
 ![](/pages/project/figs/team-dumbbell.png){width=100% fig-alt="Dumbbell chart of each NFL team's go for it rate in 2006 to 2010 versus 2021 to 2025, sorted by change. 30 of 32 teams went up, led by the Lions going from about 7.5 percent to 27 percent. Only the Patriots and Texans went down."}
+:::
 
-Every row is a team. The gray dot is how often they went for it from 2006 to 2010, the green dot is 2021 to 2025, and the teams are sorted by how much they changed. Almost the whole league slid to the right, with 30 of 32 teams going for it more now. The Lions changed the most by far, jumping from about 7% to 27%, which is almost 20 points. The only two teams that went the other way are the Patriots and the Texans, and both of them were near the top of the league back then. The Jaguars are interesting too. They had the highest rate of anybody early on and barely moved.
+::: {.night-plot}
+![](/pages/project/figs/team-dumbbell-night.png){width=100% fig-alt="Dumbbell chart of each NFL team's go for it rate in 2006 to 2010 versus 2021 to 2025, sorted by change. 30 of 32 teams went up, led by the Lions going from about 7.5 percent to 27 percent. Only the Patriots and Texans went down."}
+:::
+
+Every row is a team. The gray dot is how often they went for it from 2006 to 2010, the orange dot is 2021 to 2025, and the teams are sorted by how much they changed. Almost the whole league slid to the right, with 30 of 32 teams going for it more now. The Lions changed the most by far, jumping from about 7% to 27%, which is almost 20 points. The only two teams that went the other way are the Patriots and the Texans, and both of them were near the top of the league back then. The Jaguars are interesting too. They had the highest rate of anybody early on and barely moved.
 
 ```{r, plot-top-team-seasons}
 #| echo: false
@@ -812,64 +908,66 @@ top_seasons <- fourth_downs |>
 
 n_recent_top <- sum(top_seasons$recent)
 
-p_lollipop <- ggplot(
-  data = top_seasons,
-  mapping = aes(
-    x = go_rate,
-    y = label,
-    color = recent
-  )
-) +
-  # stick from zero to the value
-  geom_segment(
+make_lollipop_plot <- function(colors) {
+  ggplot(
+    data = top_seasons,
     mapping = aes(
-      x = 0,
-      xend = go_rate,
-      yend = label
-    ),
-    linewidth = 1
-  ) +
-  # dot at the value
-  geom_point(
-    size = 3.5
-  ) +
-  # value label next to each dot
-  geom_text(
-    mapping = aes(
-      label = percent(x = go_rate, accuracy = 1)
-    ),
-    hjust = 0,
-    nudge_x = 0.008,
-    size = 3.6,
-    fontface = "bold"
-  ) +
-  scale_color_manual(
-    values = c("TRUE" = now_color, "FALSE" = then_color)
-  ) +
-  scale_x_continuous(
-    labels = label_percent(),
-    limits = c(0, 0.34),
-    expand = expansion(mult = c(0, 0))
-  ) +
-  labs(
-    title = glue(
-      "{n_recent_top} of the 15 boldest team seasons came in ",
-      "<span style='color:{now_color}'>2018 or later</span>"
-    ),
-    subtitle = "The highest go for it rates on 4th down by any team in a single season, 2006 to 2025",
-    x = "Went for it",
-    y = NULL,
-    caption = data_caption
-  ) +
-  project_theme +
-  theme(
-    legend.position = "none",
-    panel.grid.major.y = element_blank(),
-    axis.text.y = element_text(
-      size = 10.5,
-      face = "bold"
+      x = go_rate,
+      y = label,
+      color = recent
     )
-  )
+  ) +
+    # stick from zero to the value
+    geom_segment(
+      mapping = aes(
+        x = 0,
+        xend = go_rate,
+        yend = label
+      ),
+      linewidth = 1
+    ) +
+    # dot at the value
+    geom_point(
+      size = 3.5
+    ) +
+    # value label next to each dot
+    geom_text(
+      mapping = aes(
+        label = percent(x = go_rate, accuracy = 1)
+      ),
+      hjust = 0,
+      nudge_x = 0.008,
+      size = 3.6,
+      fontface = "bold"
+    ) +
+    scale_color_manual(
+      values = c("TRUE" = colors$go, "FALSE" = colors$punt)
+    ) +
+    scale_x_continuous(
+      labels = label_percent(),
+      limits = c(0, 0.34),
+      expand = expansion(mult = c(0, 0))
+    ) +
+    labs(
+      title = glue(
+        "{n_recent_top} of the 15 boldest team seasons came in ",
+        "<span style='color:{colors$go}'>2018 or later</span>"
+      ),
+      subtitle = "The highest go for it rates on 4th down by any team in a single season, 2006 to 2025",
+      x = "Went for it",
+      y = NULL,
+      caption = data_caption
+    ) +
+    project_theme(colors) +
+    theme(
+      legend.position = "none",
+      panel.grid.major.y = element_blank(),
+      axis.text.y = element_text(
+        size = 10.5,
+        face = "bold"
+      )
+    )
+}
 ```
 
 ```{r, saveplot-top-team-seasons}
@@ -877,15 +975,21 @@ p_lollipop <- ggplot(
 #| warning: false
 #| include: false
 
-save_plot_as_png(
-  plot = p_lollipop,
-  file_name = "top-team-seasons.png"
+save_day_and_night(
+  make_plot = make_lollipop_plot,
+  file_name = "top-team-seasons"
 )
 ```
 
 Averaging five seasons together can hide a really aggressive year, so this next one looks at single seasons.
 
+::: {.day-plot}
 ![](/pages/project/figs/top-team-seasons.png){width=100% fig-alt="Lollipop chart of the 15 highest single season go for it rates by any team from 2006 to 2025. 14 of the 15 came in 2018 or later, led by the 2024 Lions at about 30 percent. The 2007 Jaguars at 28 percent are the only older season."}
+:::
+
+::: {.night-plot}
+![](/pages/project/figs/top-team-seasons-night.png){width=100% fig-alt="Lollipop chart of the 15 highest single season go for it rates by any team from 2006 to 2025. 14 of the 15 came in 2018 or later, led by the 2024 Lions at about 30 percent. The 2007 Jaguars at 28 percent are the only older season."}
+:::
 
 These are the 15 highest go for it rates out of all 640 team seasons in the data. 14 of them came in 2018 or later, and the Lions show up five times, every season from 2021 to 2025. The 2024 Lions are at the top, going for it on about 30% of their 4th downs. The one older exception is the 2007 Jaguars at 28%, more than ten years before the rest of the league caught on. A season like that used to be a one off, and in 2025 alone six different teams made this list.
 
@@ -916,64 +1020,66 @@ conversion_labels <- conversions |>
 
 n_attempts <- sum(conversions$attempts)
 
-p_convert <- ggplot(
-  data = conversions,
-  mapping = aes(
-    x = season,
-    y = convert_rate,
-    color = distance
-  )
-) +
-  # one line per distance
-  geom_line(
-    linewidth = 1.2
-  ) +
-  geom_point(
-    size = 2
-  ) +
-  # label at the end of each line
-  geom_text(
-    data = conversion_labels,
+make_convert_plot <- function(colors) {
+  ggplot(
+    data = conversions,
     mapping = aes(
-      label = distance
-    ),
-    hjust = 0,
-    nudge_x = 0.4,
-    fontface = "bold",
-    size = 3.8
-  ) +
-  scale_color_manual(
-    values = c(
-      "Needed 1 or 2 yards" = go_color,
-      "Needed 3+ yards" = punt_color
+      x = season,
+      y = convert_rate,
+      color = distance
     )
   ) +
-  scale_x_continuous(
-    breaks = c(2006, 2010, 2015, 2020, 2025),
-    expand = expansion(mult = c(0.02, 0.36))
-  ) +
-  scale_y_continuous(
-    labels = label_percent(),
-    limits = c(0, 1),
-    breaks = seq(from = 0, to = 1, by = 0.2),
-    expand = expansion(mult = c(0, 0.02))
-  ) +
-  labs(
-    title = glue(
-      "Teams went for it way more and <span style='color:{go_color}'>converted just as often</span>"
-    ),
-    subtitle = glue(
-      "How often teams converted (first down or touchdown) when they went for it (*n* = {comma(n_attempts)} tries)"
-    ),
-    x = NULL,
-    y = "Converted",
-    caption = data_caption
-  ) +
-  project_theme +
-  theme(
-    legend.position = "none",
-    panel.grid.major.x = element_blank()
-  )
+    # one line per distance
+    geom_line(
+      linewidth = 1.2
+    ) +
+    geom_point(
+      size = 2
+    ) +
+    # label at the end of each line
+    geom_text(
+      data = conversion_labels,
+      mapping = aes(
+        label = distance
+      ),
+      hjust = 0,
+      nudge_x = 0.4,
+      fontface = "bold",
+      size = 3.8
+    ) +
+    scale_color_manual(
+      values = c(
+        "Needed 1 or 2 yards" = colors$go,
+        "Needed 3+ yards" = colors$punt
+      )
+    ) +
+    scale_x_continuous(
+      breaks = c(2006, 2010, 2015, 2020, 2025),
+      expand = expansion(mult = c(0.02, 0.36))
+    ) +
+    scale_y_continuous(
+      labels = label_percent(),
+      limits = c(0, 1),
+      breaks = seq(from = 0, to = 1, by = 0.2),
+      expand = expansion(mult = c(0, 0.02))
+    ) +
+    labs(
+      title = glue(
+        "Teams went for it way more and <span style='color:{colors$go}'>converted just as often</span>"
+      ),
+      subtitle = glue(
+        "How often teams converted (first down or touchdown) when they went for it (*n* = {comma(n_attempts)} tries)"
+      ),
+      x = NULL,
+      y = "Converted",
+      caption = data_caption
+    ) +
+    project_theme(colors) +
+    theme(
+      legend.position = "none",
+      panel.grid.major.x = element_blank()
+    )
+}
 ```
 
 ```{r, saveplot-conversion-line}
@@ -981,9 +1087,9 @@ p_convert <- ggplot(
 #| warning: false
 #| include: false
 
-save_plot_as_png(
-  plot = p_convert,
-  file_name = "conversion-rate.png"
+save_day_and_night(
+  make_plot = make_convert_plot,
+  file_name = "conversion-rate"
 )
 ```
 
@@ -991,7 +1097,13 @@ save_plot_as_png(
 
 Going for it more only makes sense if teams actually convert. If coaches were just getting reckless, they'd be trying in worse spots and failing more.
 
+::: {.day-plot}
 ![](/pages/project/figs/conversion-rate.png){width=100% fig-alt="Line chart of how often teams converted each season when they went for it. Needing 1 or 2 yards they converted about 65 percent of the time in both 2006 to 2010 and 2021 to 2025. Needing 3 or more yards they converted about 40 to 45 percent of the time, even as teams went for it about twice as much."}
+:::
+
+::: {.night-plot}
+![](/pages/project/figs/conversion-rate-night.png){width=100% fig-alt="Line chart of how often teams converted each season when they went for it. Needing 1 or 2 yards they converted about 65 percent of the time in both 2006 to 2010 and 2021 to 2025. Needing 3 or more yards they converted about 40 to 45 percent of the time, even as teams went for it about twice as much."}
+:::
 
 That didn't really happen. When teams needed 1 or 2 yards, they converted about 65% of the time from 2006 to 2010 and about 65% of the time from 2021 to 2025. The line bounces around from year to year but doesn't trend up or down. When teams needed 3 or more yards, the conversion rate was about 40% back then and about 45% now. So teams went for it close to twice as often and didn't get any worse at converting.
 
@@ -1075,71 +1187,73 @@ n_worked <- waffle_labels |>
   pull(squares) |>
   sum()
 
-p_waffle <- ggplot(
-  data = waffle_grid,
-  mapping = aes(
-    x = column,
-    y = row,
-    fill = outcome
-  )
-) +
-  # one square per try, with white gaps between them
-  geom_tile(
-    color = "white",
-    linewidth = 1.5
-  ) +
-  # label each group of squares right next to it
-  geom_text(
-    data = waffle_labels,
+make_waffle_plot <- function(colors) {
+  ggplot(
+    data = waffle_grid,
     mapping = aes(
-      x = 11,
+      x = column,
       y = row,
-      label = label,
-      color = outcome
-    ),
-    inherit.aes = FALSE,
-    hjust = 0,
-    fontface = "bold",
-    size = 5
-  ) +
-  scale_fill_manual(
-    values = c(
-      "Touchdown" = td_color,
-      "First down" = go_color,
-      "Stopped short" = punt_color
+      fill = outcome
     )
   ) +
-  scale_color_manual(
-    values = c(
-      "Touchdown" = td_color,
-      "First down" = go_color,
-      "Stopped short" = punt_color
+    # one square per try, with white gaps between them
+    geom_tile(
+      color = colors$card,
+      linewidth = 1.5
+    ) +
+    # label each group of squares right next to it
+    geom_text(
+      data = waffle_labels,
+      mapping = aes(
+        x = 11,
+        y = row,
+        label = label,
+        color = outcome
+      ),
+      inherit.aes = FALSE,
+      hjust = 0,
+      fontface = "bold",
+      size = 5
+    ) +
+    scale_fill_manual(
+      values = c(
+        "Touchdown" = colors$td,
+        "First down" = colors$go,
+        "Stopped short" = colors$punt
+      )
+    ) +
+    scale_color_manual(
+      values = c(
+        "Touchdown" = colors$td,
+        "First down" = colors$go,
+        "Stopped short" = colors$punt
+      )
+    ) +
+    # keep the squares square, with room on the right for the labels
+    coord_equal(
+      xlim = c(0.5, 21.5),
+      ylim = c(0.5, 10.5),
+      expand = FALSE
+    ) +
+    labs(
+      title = glue(
+        "Needing 1 or 2 yards, teams <span style='color:{colors$go}'>convert {n_worked} out of 100 tries</span>"
+      ),
+      subtitle = glue(
+        "Every square is 1 out of 100 tries, based on all {comma(nrow(short_tries))} times teams<br>",
+        "went for it needing 1 or 2 yards in 2021 to 2025"
+      ),
+      x = NULL,
+      y = NULL,
+      caption = data_caption
+    ) +
+    project_theme(colors) +
+    theme(
+      legend.position = "none",
+      panel.grid.major = element_blank(),
+      axis.text = element_blank()
     )
-  ) +
-  # keep the squares square, with room on the right for the labels
-  coord_equal(
-    xlim = c(0.5, 21.5),
-    ylim = c(0.5, 10.5),
-    expand = FALSE
-  ) +
-  labs(
-    title = glue(
-      "Needing 1 or 2 yards, teams <span style='color:{go_color}'>convert {n_worked} out of 100 tries</span>"
-    ),
-    subtitle = glue(
-      "Every square is 1 out of 100 tries, based on all {comma(nrow(short_tries))} times teams<br>",
-      "went for it needing 1 or 2 yards in 2021 to 2025"
-    ),
-    x = NULL,
-    y = NULL,
-    caption = data_caption
-  ) +
-  project_theme +
-  theme(
-    legend.position = "none",
-    panel.grid = element_blank(),
-    axis.text = element_blank()
-  )
+}
 ```
 
 ```{r, saveplot-hundred-tries}
@@ -1147,17 +1261,23 @@ p_waffle <- ggplot(
 #| warning: false
 #| include: false
 
-save_plot_as_png(
-  plot = p_waffle,
-  file_name = "hundred-tries.png"
+save_day_and_night(
+  make_plot = make_waffle_plot,
+  file_name = "hundred-tries"
 )
 ```
 
 Percentages can feel abstract, so picture 100 tries from the last five seasons where a team needed 1 or 2 yards.
 
+::: {.day-plot}
 ![](/pages/project/figs/hundred-tries.png){width=100% fig-alt="Grid of 100 squares showing what happened when teams went for it needing 1 or 2 yards from 2021 to 2025: 10 squares are touchdowns, 55 are first downs, and 35 were stopped short."}
+:::
 
-The dark green squares are touchdowns, the lighter green ones are first downs, and the gray ones got stopped short and gave the ball away. 65 of the 100 converted and 35 didn't. So when a coach keeps his offense out there needing a yard or two, his team converts about 2 out of every 3 times.
+::: {.night-plot}
+![](/pages/project/figs/hundred-tries-night.png){width=100% fig-alt="Grid of 100 squares showing what happened when teams went for it needing 1 or 2 yards from 2021 to 2025: 10 squares are touchdowns, 55 are first downs, and 35 were stopped short."}
+:::
+
+The darker orange squares are touchdowns, the lighter orange ones are first downs, and the gray ones got stopped short and gave the ball away. 65 of the 100 converted and 35 didn't. So when a coach keeps his offense out there needing a yard or two, his team converts about 2 out of every 3 times.
 
 ```{r, plot-points-lollipop}
 #| echo: false
@@ -1196,76 +1316,78 @@ points_by_choice <- short_middle |>
 go_points <- points_by_choice |> filter(decision == "Go for it") |> pull(avg_points)
 punt_points <- points_by_choice |> filter(decision == "Punt") |> pull(avg_points)
 
-p_points <- ggplot(
-  data = points_by_choice,
-  mapping = aes(
-    x = decision,
-    y = avg_points,
-    color = decision
-  )
-) +
-  # zero line = didn't gain or lose anything
-  geom_hline(
-    yintercept = 0,
-    color = "gray40",
-    linewidth = 0.6
-  ) +
-  # stick from zero up or down to the average
-  geom_segment(
+make_points_plot <- function(colors) {
+  ggplot(
+    data = points_by_choice,
     mapping = aes(
-      xend = decision,
-      y = 0,
-      yend = avg_points
-    ),
-    linewidth = 2
-  ) +
-  # dot at the average
-  geom_point(
-    size = 6
-  ) +
-  # value printed just past each dot
-  geom_text(
-    mapping = aes(
-      label = points_label,
-      vjust = if_else(condition = avg_points > 0, true = -1.4, false = 2.8)
-    ),
-    fontface = "bold",
-    size = 4.2
-  ) +
-  scale_color_manual(
-    values = decision_colors
-  ) +
-  scale_y_continuous(
-    limits = c(-0.6, 0.7),
-    breaks = seq(from = -0.6, to = 0.6, by = 0.2),
-    labels = function(x) case_when(
-      abs(x) < 0.001 ~ "0",
-      x > 0 ~ paste0("+", number(x, accuracy = 0.1)),
-      .default = number(x, accuracy = 0.1)
+      x = decision,
+      y = avg_points,
+      color = decision
     )
   ) +
-  labs(
-    title = glue(
-      "<span style='color:{go_color}'>Going for it</span> gains points on average. ",
-      "<span style='color:{punt_color}'>Punting</span> loses them."
-    ),
-    subtitle = glue(
-      "Average points gained or lost per play when teams needed 1 or 2 yards between the 30s<br>",
-      "Based on what teams usually score from each spot, 2006 to 2025 (*n* = {comma(nrow(short_middle))} plays)"
-    ),
-    x = NULL,
-    y = "Points gained or lost (average per play)",
-    caption = data_caption
-  ) +
-  project_theme +
-  theme(
-    legend.position = "none",
-    panel.grid.major.x = element_blank(),
-    axis.text.x = element_text(
-      size = 12,
-      face = "bold"
+    # zero line = didn't gain or lose anything
+    geom_hline(
+      yintercept = 0,
+      color = colors$text,
+      linewidth = 0.6
+    ) +
+    # stick from zero up or down to the average
+    geom_segment(
+      mapping = aes(
+        xend = decision,
+        y = 0,
+        yend = avg_points
+      ),
+      linewidth = 2
+    ) +
+    # dot at the average
+    geom_point(
+      size = 6
+    ) +
+    # value printed just past each dot
+    geom_text(
+      mapping = aes(
+        label = points_label,
+        vjust = if_else(condition = avg_points > 0, true = -1.4, false = 2.8)
+      ),
+      fontface = "bold",
+      size = 4.2
+    ) +
+    scale_color_manual(
+      values = decision_colors(colors)
+    ) +
+    scale_y_continuous(
+      limits = c(-0.6, 0.7),
+      breaks = seq(from = -0.6, to = 0.6, by = 0.2),
+      labels = function(x) case_when(
+        abs(x) < 0.001 ~ "0",
+        x > 0 ~ paste0("+", number(x, accuracy = 0.1)),
+        .default = number(x, accuracy = 0.1)
+      )
+    ) +
+    labs(
+      title = glue(
+        "<span style='color:{colors$go}'>Going for it</span> gains points on average. ",
+        "<span style='color:{colors$punt}'>Punting</span> loses them."
+      ),
+      subtitle = glue(
+        "Average points gained or lost per play when teams needed 1 or 2 yards between the 30s<br>",
+        "Based on what teams usually score from each spot, 2006 to 2025 (*n* = {comma(nrow(short_middle))} plays)"
+      ),
+      x = NULL,
+      y = "Points gained or lost (average per play)",
+      caption = data_caption
+    ) +
+    project_theme(colors) +
+    theme(
+      legend.position = "none",
+      panel.grid.major.x = element_blank(),
+      axis.text.x = element_text(
+        size = 12,
+        face = "bold"
+      )
     )
-  )
+}
 ```
 
 ```{r, saveplot-points-lollipop}
@@ -1273,15 +1395,21 @@ p_points <- ggplot(
 #| warning: false
 #| include: false
 
-save_plot_as_png(
-  plot = p_points,
-  file_name = "points-by-choice.png"
+save_day_and_night(
+  make_plot = make_points_plot,
+  file_name = "points-by-choice"
 )
 ```
 
 Converting is only half the question. Going for it also has to beat the other choices, so this plot compares all three in the same kind of spot.
 
+::: {.day-plot}
 ![](/pages/project/figs/points-by-choice.png){width=100% fig-alt="Lollipop chart of average points gained or lost per play when teams needed 1 or 2 yards between the 30 yard lines. Going for it gains about 0.45 points, a field goal gains about 0.15, and punting loses about 0.33."}
+:::
+
+::: {.night-plot}
+![](/pages/project/figs/points-by-choice-night.png){width=100% fig-alt="Lollipop chart of average points gained or lost per play when teams needed 1 or 2 yards between the 30 yard lines. Going for it gains about 0.45 points, a field goal gains about 0.15, and punting loses about 0.33."}
+:::
 
 To keep the comparison fair, I only looked at plays where teams needed 1 or 2 yards somewhere between the two 30 yard lines. The points here come from a stat called expected points, which estimates how many points a team can expect from a given spot based on which team usually scores next (Baldwin, 2021). The chart shows whether each choice moved that number up or down. Going for it comes out at about +0.45 points and punting at about -0.33, a gap of roughly three quarters of a point per play. Field goals land in between, but there were only 292 of them, since every kick from here is about 47 yards or longer.
 
@@ -1325,86 +1453,88 @@ score_eras <- fourth_downs |>
     now_rate = `2021 to 2025`
   )
 
-p_score <- ggplot(
-  data = score_eras,
-  mapping = aes(
-    y = score_situation
-  )
-) +
-  # line connecting then and now
-  geom_segment(
+make_score_plot <- function(colors) {
+  ggplot(
+    data = score_eras,
     mapping = aes(
-      x = then_rate,
-      xend = now_rate,
-      yend = score_situation
-    ),
-    color = "gray80",
-    linewidth = 2
-  ) +
-  # then dot
-  geom_point(
-    mapping = aes(
-      x = then_rate
-    ),
-    color = then_color,
-    size = 5
-  ) +
-  # now dot
-  geom_point(
-    mapping = aes(
-      x = now_rate
-    ),
-    color = now_color,
-    size = 5
-  ) +
-  # then value to the left of the gray dot
-  geom_text(
-    mapping = aes(
-      x = then_rate,
-      label = percent(x = then_rate, accuracy = 1)
-    ),
-    hjust = 1.6,
-    fontface = "bold",
-    size = 3.8,
-    color = then_color
-  ) +
-  # now value to the right of the green dot
-  geom_text(
-    mapping = aes(
-      x = now_rate,
-      label = percent(x = now_rate, accuracy = 1)
-    ),
-    hjust = -0.6,
-    fontface = "bold",
-    size = 3.8,
-    color = now_color
-  ) +
-  scale_x_continuous(
-    labels = label_percent(),
-    limits = c(0, 0.27),
-    breaks = seq(from = 0, to = 0.25, by = 0.05)
-  ) +
-  labs(
-    title = glue(
-      "Winning or losing, coaches go for it <span style='color:{now_color}'>way more now</span>"
-    ),
-    subtitle = glue(
-      "How often teams went for it by the score at the time (*n* = {comma(n_eras)} plays)<br>",
-      "<span style='color:{then_color}'>**2006 to 2010**</span> vs ",
-      "<span style='color:{now_color}'>**2021 to 2025**</span>"
-    ),
-    x = "Went for it",
-    y = NULL,
-    caption = data_caption
-  ) +
-  project_theme +
-  theme(
-    panel.grid.major.y = element_blank(),
-    axis.text.y = element_text(
-      size = 12,
-      face = "bold"
+      y = score_situation
     )
-  )
+  ) +
+    # line connecting then and now
+    geom_segment(
+      mapping = aes(
+        x = then_rate,
+        xend = now_rate,
+        yend = score_situation
+      ),
+      color = colors$line,
+      linewidth = 2
+    ) +
+    # then dot
+    geom_point(
+      mapping = aes(
+        x = then_rate
+      ),
+      color = colors$punt,
+      size = 5
+    ) +
+    # now dot
+    geom_point(
+      mapping = aes(
+        x = now_rate
+      ),
+      color = colors$go,
+      size = 5
+    ) +
+    # then value to the left of the gray dot
+    geom_text(
+      mapping = aes(
+        x = then_rate,
+        label = percent(x = then_rate, accuracy = 1)
+      ),
+      hjust = 1.6,
+      fontface = "bold",
+      size = 3.8,
+      color = colors$punt
+    ) +
+    # now value to the right of the orange dot
+    geom_text(
+      mapping = aes(
+        x = now_rate,
+        label = percent(x = now_rate, accuracy = 1)
+      ),
+      hjust = -0.6,
+      fontface = "bold",
+      size = 3.8,
+      color = colors$go
+    ) +
+    scale_x_continuous(
+      labels = label_percent(),
+      limits = c(0, 0.27),
+      breaks = seq(from = 0, to = 0.25, by = 0.05)
+    ) +
+    labs(
+      title = glue(
+        "Winning or losing, coaches go for it <span style='color:{colors$go}'>way more now</span>"
+      ),
+      subtitle = glue(
+        "How often teams went for it by the score at the time (*n* = {comma(n_eras)} plays)<br>",
+        "<span style='color:{colors$punt}'>**2006 to 2010**</span> vs ",
+        "<span style='color:{colors$go}'>**2021 to 2025**</span>"
+      ),
+      x = "Went for it",
+      y = NULL,
+      caption = data_caption
+    ) +
+    project_theme(colors) +
+    theme(
+      panel.grid.major.y = element_blank(),
+      axis.text.y = element_text(
+        size = 12,
+        face = "bold"
+      )
+    )
+}
 ```
 
 ```{r, saveplot-score-dumbbell}
@@ -1412,9 +1542,9 @@ p_score <- ggplot(
 #| warning: false
 #| include: false
 
-save_plot_as_png(
-  plot = p_score,
-  file_name = "score-then-now.png"
+save_day_and_night(
+  make_plot = make_score_plot,
+  file_name = "score-then-now"
 )
 ```
 
@@ -1422,9 +1552,15 @@ save_plot_as_png(
 
 One other explanation is that teams only go for it when they're behind and feel like they have to. I already took out the desperation plays at the end of games, and this splits everything else up by the score when the coach made the call.
 
+::: {.day-plot}
 ![](/pages/project/figs/score-then-now.png){width=100% fig-alt="Dumbbell chart of how often teams went for it by the score, 2006 to 2010 compared with 2021 to 2025. Losing by 9 or more went from 13 to 23 percent, losing by 1 to 8 from 10 to 18 percent, tied from 7 to 13 percent, winning by 1 to 8 from 7 to 13 percent, and winning by 9 or more from 6 to 10 percent."}
+:::
 
-Gray is then and green is now. Teams that are losing do go for it more, which makes sense. Look at how much every row moved, though. Tied games went from 7% to 13%, and even teams winning by 9 or more went from 6% to 10%. Every situation went up by more than half, and most came close to doubling, so coaches got braver whether they were ahead, behind, or tied.
+::: {.night-plot}
+![](/pages/project/figs/score-then-now-night.png){width=100% fig-alt="Dumbbell chart of how often teams went for it by the score, 2006 to 2010 compared with 2021 to 2025. Losing by 9 or more went from 13 to 23 percent, losing by 1 to 8 from 10 to 18 percent, tied from 7 to 13 percent, winning by 1 to 8 from 7 to 13 percent, and winning by 9 or more from 6 to 10 percent."}
+:::
+
+Gray is then and orange is now. Teams that are losing do go for it more, which makes sense. Look at how much every row moved, though. Tied games went from 7% to 13%, and even teams winning by 9 or more went from 6% to 10%. Every situation went up by more than half, and most came close to doubling, so coaches got braver whether they were ahead, behind, or tied.
 
 ## So, What Changed?
 
@@ -1442,7 +1578,7 @@ Even so, if I'm a coach facing 4th and 1 near midfield, I'm leaning toward keepi
 
 People compare values most accurately when they sit along the same scale (Cleveland & McGill, 1984). That's why most of these plots use bars, dots, or lines on one shared axis, and why going for it always sits on the flat edge of the stacked plots, where changes are easiest to see. It's also why then and now sit right next to each other instead of in separate plots.
 
-Color choices can mislead people or leave out colorblind readers (Crameri et al., 2020), so the main green and blue come from a palette made to be colorblind friendly (Okabe & Ito, 2008). Each decision keeps the same color on every plot. I also labeled things directly where I could, so you don't have to keep looking back at a legend.
+Color choices can mislead people or leave out colorblind readers (Crameri et al., 2020), so the main colors come from a palette made to be colorblind friendly (Okabe & Ito, 2008). I used orange for going for it and blue for field goals because those two are easy to tell apart, and gray for punts so the orange stands out. The day and night versions of the site use lighter or darker shades, but orange, blue, and gray always mean the same thing. I also labeled things directly where I could, so you don't have to keep looking back at a legend.
 
 ## References
 
