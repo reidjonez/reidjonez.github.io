@@ -1,6 +1,6 @@
 ---
 title: "Go For It: How the NFL Learned to Punt Less on 4th Down"
-body-classes: panel-page
+body-classes: stadium
 toc: true
 toc-title: "On this page"
 toc-location: left

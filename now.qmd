@@ -1,6 +1,6 @@
 ---
 title: "Now"
-body-classes: panel-page
+body-classes: now-page
 ---
 
 *Last updated December 2026*

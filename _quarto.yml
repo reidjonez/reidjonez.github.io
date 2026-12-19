@@ -52,19 +52,19 @@ website:
 # format and style
 format:
   html:
-    # headline font
+    # headline font for the project page
     include-in-header:
       - text: |
           <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&display=swap">
     # player who runs down the field as you scroll the project page
     include-after-body: styles/runner.html
-    # day game and night game; the switch is in the top right of the menu
+    # light and dark mode; the switch is in the top right of the menu
     theme:
       light:
         - cosmo                 # base theme
-        - styles/day.scss       # day colors
-        - styles/custom.scss    # stadium, layout, and print styles
+        - styles/day.scss       # light colors
+        - styles/custom.scss    # home page, project stadium, and print styles
       dark:
         - cosmo                 # base theme
-        - styles/night.scss     # night colors
+        - styles/night.scss     # dark colors
         - styles/custom.scss    # same file, uses body.quarto-dark
