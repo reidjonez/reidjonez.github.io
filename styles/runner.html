@@ -1,107 +1,130 @@
-<!-- A player who runs from the goal line to the other end zone as you scroll.
-     He only shows up on the project page, and scores when the story ends. -->
+<!-- One football field behind the whole project page, with a player who runs
+     down the right side as you scroll. The field moves with the page, so he
+     runs as fast as you scroll, and he scores at the bottom. -->
 <script>
 (() => {
-  const story = document.querySelector("#so-what-changed");
-  if (!story) return;
+  const page = document.querySelector("body.stadium main.content");
+  if (!page) return;
 
-  const bar = document.createElement("div");
-  bar.className = "runner-bar";
-  bar.setAttribute("aria-hidden", "true");
-  const numbers = [10, 20, 30, 40, 50, 40, 30, 20, 10]
-    .map((n, i) => `<span style="left:${(i + 1) * 10}%">${n}</span>`).join("");
-  bar.innerHTML = `
-    <div class="runner-grass">
-      <div class="runner-yards">${numbers}</div>
-      <div class="runner-zone start">PUNT</div>
-      <div class="runner-zone finish">GO</div>
-    </div>
-    <div class="runner-track">
-      <svg class="runner" viewBox="0 0 66 66" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <g class="lean">
-          <path class="arm-back" stroke="#b84a00" stroke-width="5"/>
-          <path class="leg-back" stroke="#c9ced8" stroke-width="6.5"/>
-          <path class="shoe-back" stroke="#11182b" stroke-width="5"/>
-          <path class="leg-front" stroke="#f4f6fb" stroke-width="6.5"/>
-          <path class="shoe-front" stroke="#11182b" stroke-width="5"/>
-          <path d="M31 38L34 23" stroke="#e56a10" stroke-width="13"/>
-          <text x="33" y="34" text-anchor="middle" font-family="Arial" font-weight="700" font-size="10" fill="#fff">4</text>
-          <circle cx="37" cy="11" r="8" fill="#e56a10"/>
-          <path d="M34 3.5Q36 8 35 18" stroke="#fff" stroke-width="2"/>
-          <path d="M44 10H48V16H42M44 13H48" stroke="#dfe4ee" stroke-width="1.6"/>
-          <g class="ball"><ellipse rx="6.5" ry="4" fill="#7a3d16"/><path d="M-3 0H3" stroke="#fff" stroke-width="1.2"/></g>
-          <path class="arm-front" stroke="#ff8a2b" stroke-width="5"/>
+  const both = (text) =>
+    `<div class="side left">${text}</div><div class="side right">${text}</div>`;
+
+  // a line every 5 yards, a number every 10, and hash marks in between
+  let marks = "";
+  for (let yard = 1; yard < 100; yard++) {
+    const type = yard % 5 ? "field-hash" : "field-line";
+    const number = yard % 10 ? "" : both(Math.min(yard, 100 - yard));
+    marks += `<div class="${type}" style="top:${yard}%">${number}</div>`;
+  }
+
+  const field = document.createElement("div");
+  field.className = "field";
+  field.setAttribute("aria-hidden", "true");
+  field.innerHTML = `
+    <div class="field-zone start">${both("PUNT")}</div>
+    <div class="field-yards">${marks}</div>
+    <div class="field-zone finish">${both("GO")}<div class="field-call"></div></div>`;
+  document.body.appendChild(field);
+
+  const holder = document.createElement("div");
+  holder.setAttribute("aria-hidden", "true");
+  holder.innerHTML = `
+    <svg class="runner" viewBox="0 0 60 72" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g class="body">
+        <path class="leg-left" stroke="#f4f6fb" stroke-width="7.5"/>
+        <path class="leg-right" stroke="#f4f6fb" stroke-width="7.5"/>
+        <path class="shoe-left" stroke="#11182b" stroke-width="6"/>
+        <path class="shoe-right" stroke="#11182b" stroke-width="6"/>
+        <path class="arm-left" stroke="#ff8a2b" stroke-width="6"/>
+        <path d="M20 26H40L36 43H24Z" fill="#e56a10" stroke="#e56a10" stroke-width="6"/>
+        <text x="30" y="41" text-anchor="middle" font-family="Arial" font-weight="700" font-size="17" fill="#fff">4</text>
+        <path class="arm-right" stroke="#ff8a2b" stroke-width="6"/>
+        <g class="ball"><ellipse rx="7.5" ry="4.8" fill="#7a3d16"/><path d="M-3.5 0H3.5" stroke="#fff" stroke-width="1.4"/></g>
+        <circle cx="30" cy="12" r="10" fill="#e56a10"/>
+        <path d="M30 2V9" stroke="#fff" stroke-width="3"/>
+        <g class="face">
+          <path d="M23.5 11H36.5V17Q30 22 23.5 17Z" fill="#3a2418"/>
+          <path d="M22.5 14H37.5M24 18H36M30 12V20" stroke="#e6eaf2" stroke-width="1.7"/>
         </g>
-      </svg>
-    </div>
-    <div class="runner-cheer">Touchdown!</div>`;
-  document.body.appendChild(bar);
+      </g>
+    </svg>`;
+  document.body.appendChild(holder);
 
-  const player = bar.querySelector(".runner");
-  const track = bar.querySelector(".runner-track");
-  const yards = bar.querySelector(".runner-yards");
-  const part = (name) => bar.querySelector("." + name);
-  const bend = (x, y, angle, length) =>
-    [x + Math.sin(angle) * length, y + Math.cos(angle) * length];
+  const part = (name) => holder.querySelector("." + name);
+  const player = part("runner");
+  const yards = field.querySelector(".field-yards");
+  const finish = field.querySelectorAll(".finish .side");
+  const call = field.querySelector(".field-call");
+  const draw = (name, d) => part(name).setAttribute("d", d);
 
-  // draw one leg: thigh, shin, and shoe
-  const drawLeg = (side, phase) => {
-    const thigh = Math.sin(phase) * 0.95 + 0.15;
-    const shin = thigh - 0.25 - Math.max(0, Math.cos(phase)) * 1.25;
-    const [kx, ky] = bend(30, 40, thigh, 11);
-    const [fx, fy] = bend(kx, ky, shin, 11);
-    part("leg-" + side).setAttribute("d", `M30 40L${kx} ${ky}L${fx} ${fy}`);
-    part("shoe-" + side).setAttribute("d", `M${fx} ${fy + 1}l5 ${-shin * 2}`);
+  // draw one leg. lift goes from 0 (foot on the ground) to 1 (knee up high)
+  const drawLeg = (side, lift) => {
+    const out = side === "left" ? -1 : 1;
+    const hip = 30 + out * 5;
+    const knee = [hip + out * (1 + lift * 2), 56 - lift * 5];
+    const foot = [hip + out * (1 - lift * 1.5), 67 - lift * 13];
+    draw("leg-" + side, `M${hip} 45L${knee}L${foot}`);
+    draw("shoe-" + side, `M${foot[0] - 1.5} ${foot[1] + 1}h3`);
   };
 
   let lastY = window.scrollY;
-  let facing = 1;
 
   const move = () => {
-    // the run ends when the last paragraph of the story is on screen
-    const end = story.getBoundingClientRect().bottom + window.scrollY
-      - window.innerHeight + bar.offsetHeight;
+    const end = document.documentElement.scrollHeight - window.innerHeight;
     const progress = Math.min(1, Math.max(0, window.scrollY / Math.max(1, end)));
-    const scored = progress >= 1;
+    const scored = window.scrollY >= end - 4;
 
-    if (window.scrollY !== lastY) facing = window.scrollY > lastY ? 1 : -1;
+    // facing you on the way down, facing away when you scroll back up
+    if (window.scrollY !== lastY) {
+      part("face").style.display = window.scrollY > lastY || scored ? "" : "none";
+    }
     lastY = window.scrollY;
 
-    // 0 to 100 yards, then a few more steps into the end zone
-    const field = yards.offsetWidth;
-    const x = scored ? track.offsetWidth : progress * field;
-    player.style.left = x + "px";
-    bar.classList.toggle("scored", scored);
+    // where his feet are on the page: one goal line at the top of the page,
+    // the other goal line at the bottom
+    const feet = field.offsetTop + yards.offsetTop + progress * yards.offsetHeight
+      + (scored ? player.clientHeight + 4 : 0);
+    player.style.top = feet - window.scrollY - player.clientHeight + "px";
+    finish.forEach((side) => { side.textContent = scored ? "TD!" : "GO"; });
+    call.textContent = scored ? "TOUCHDOWN!" : "GO FOR IT";
 
-    const lean = part("lean");
     if (scored) {
-      player.style.transform = "none";
-      lean.setAttribute("transform", "");
-      part("leg-back").setAttribute("d", "M30 40L26 51L24 61");
-      part("shoe-back").setAttribute("d", "M24 62h5");
-      part("leg-front").setAttribute("d", "M32 40L37 51L39 61");
-      part("shoe-front").setAttribute("d", "M39 62h5");
-      part("arm-back").setAttribute("d", "M30 23L21 14L20 2");
-      part("arm-front").setAttribute("d", "M37 23L49 15L51 3");
-      part("ball").setAttribute("transform", "translate(52 -3) rotate(-50)");
+      part("body").setAttribute("transform", "");
+      drawLeg("left", 0);
+      drawLeg("right", 0);
+      draw("arm-left", "M19 26L10 16L11 3");
+      draw("arm-right", "M41 26L50 16L49 3");
+      part("ball").setAttribute("transform", "translate(49 -2) rotate(-60)");
     } else {
-      const phase = x / 13;
-      player.style.transform = facing < 0 ? "scaleX(-1)" : "none";
-      lean.setAttribute("transform", `translate(0 ${-Math.abs(Math.cos(phase)) * 2}) rotate(9 30 40)`);
-      drawLeg("front", phase);
-      drawLeg("back", phase + Math.PI);
-      const swing = Math.sin(phase);
-      const [ex, ey] = bend(33, 23, -swing * 0.9 - 0.2, 9);
-      const [hx, hy] = bend(ex, ey, -swing * 0.9 + 1.2, 8);
-      part("arm-back").setAttribute("d", `M33 23L${ex} ${ey}L${hx} ${hy}`);
-      part("arm-front").setAttribute("d", "M34 24L32 33L41 32");
-      part("ball").setAttribute("transform", "translate(41 29) rotate(-25)");
+      const step = Math.sin(feet / 26);
+      part("body").setAttribute("transform", `translate(0 ${-Math.abs(step) * 2}) rotate(${step * 2.5} 30 60)`);
+      drawLeg("left", Math.max(0, step));
+      drawLeg("right", Math.max(0, -step));
+      // free arm pumps opposite the legs, the other one holds the ball
+      draw("arm-left", `M19 27L11 ${36 - Math.max(0, -step) * 3}L${15 + Math.max(0, -step) * 3} ${45 - Math.max(0, -step) * 16}`);
+      draw("arm-right", "M41 27L48 36L40 40");
+      part("ball").setAttribute("transform", "translate(42 35) rotate(-65)");
     }
   };
 
+  // find the open space on each side of the writing
+  const fit = () => {
+    const width = document.documentElement.clientWidth;
+    const { left, right } = page.getBoundingClientRect();
+    const menu = document.querySelector('nav[role="doc-toc"]');
+    const menuLeft = menu && menu.offsetWidth
+      ? Math.min(left, menu.getBoundingClientRect().left) : left;
+    field.style.setProperty("--main-left", left + "px");
+    field.style.setProperty("--main-right", right + "px");
+    field.style.setProperty("--menu-left", menuLeft + "px");
+    player.style.left = (right + width - player.clientWidth) / 2 + "px";
+    move();
+  };
+
   window.addEventListener("scroll", move, { passive: true });
-  window.addEventListener("resize", move);
-  window.addEventListener("load", move);
-  move();
+  window.addEventListener("resize", fit);
+  window.addEventListener("load", fit);
+  new ResizeObserver(fit).observe(page);
+  fit();
 })();
 </script>
